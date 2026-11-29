@@ -15,7 +15,7 @@
       {% elif udoc.realname_flag == 2 %}<span class="icon icon-user"></span>
       {% elif udoc.realname_flag == 1 %}<span class="icon icon-star"></span>
       {% elif udoc.realname_flag == 0 %}<span class="icon icon-check"></span>{% endif %}
-      {% if (handler.user.realname_flag or 0) >= 2 and udoc.realname_name %}[{{ udoc.realname_name }}]{{ udoc.uname }}{% else %}{{ udoc.uname }}{% endif %}
+      {% if _oi33Virtual and udoc.displayName %}{{ udoc.displayName }}{% elif (handler.user.realname_flag or 0) >= 2 and udoc.realname_name %}[{{ udoc.realname_name }}]{{ udoc.uname }}{% else %}{{ udoc.uname }}{% endif %}
     </a>
     {% if badge %}
       {% if udoc.badge %}

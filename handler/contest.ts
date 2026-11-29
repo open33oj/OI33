@@ -48,9 +48,12 @@ const ocRule = ContestModel.buildContestRule({
         return { score, detail, display };
     },
     async scoreboardRow(config, _, tdoc, pdict, udoc, rank, tsdoc, meta) {
+        // Hydro 5.1 team contests: the row owner is a negative team vuser whose
+        // `uname` is an internal `team:<uid>:<rand>`; show its displayName.
+        const teamMembers = Array.isArray((udoc as any)?.teamMembers) ? (udoc as any).teamMembers : null;
         const row: ScoreboardRow = [
             { type: 'rank', value: rank.toString() },
-            { type: 'user', value: udoc.uname, raw: tsdoc.uid },
+            { type: 'user', value: teamMembers?.length ? (udoc.displayName || udoc.uname) : udoc.uname, raw: tsdoc.uid },
         ];
         const rate = (pid: number) => (tdoc.score?.[pid] || 100) / 100;
         const displayScore = (pid: number, score?: number) => {
@@ -127,6 +130,16 @@ function ocDeadline(tdoc: Tdoc, tsdoc: any): number {
     return Math.min(...bounds);
 }
 
+// Hydro 5.1 keys a team's contest status by the team's virtual uid (negative
+// number), not by the submitting member. Resolve it when team contests are
+// available; 5.0.x has no getTeamVid/allowTeam and keeps the personal uid.
+async function contestStatusUid(tdoc: any, domainId: string, tid: any, uid: number): Promise<number> {
+    if (!tdoc?.allowTeam) return uid;
+    const getTeamVid = (ContestModel as any).getTeamVid;
+    if (typeof getTeamVid !== 'function') return uid;
+    return (await getTeamVid.call(ContestModel, domainId, tid, uid)) ?? uid;
+}
+
 // Recompute one participant's OC status: flag every journal entry past the
 // personal deadline as a make-up (`late`) and rewrite score/detail/display.
 // Core's updateStatus/revPushStatus knows nothing about the deadline and
@@ -135,17 +148,17 @@ function ocDeadline(tdoc: Tdoc, tsdoc: any): number {
 // (contest edit / setScore recalc, unlockScoreboard) correct on their own.
 // Idempotent.
 async function recalcOcStatus(domainId: string, tid: any, uid: number) {
-    const [tdoc, tsdoc] = await Promise.all([
-        ContestModel.get(domainId, tid),
-        ContestModel.getStatus(domainId, tid, uid),
-    ]);
-    if (!tdoc || tdoc.rule !== 'oc' || !tsdoc?.journal?.length) return;
+    const tdoc = await ContestModel.get(domainId, tid);
+    if (!tdoc || tdoc.rule !== 'oc') return;
+    const statusUid = await contestStatusUid(tdoc, domainId, tid, uid);
+    const tsdoc = await ContestModel.getStatus(domainId, tid, statusUid);
+    if (!tsdoc?.journal?.length) return;
     const deadline = ocDeadline(tdoc, tsdoc);
     const journal = tsdoc.journal
         .map((j: any) => ({ ...j, late: j.rid.getTimestamp().getTime() > deadline }))
         .sort((a: any, b: any) => a.rid.getTimestamp().getTime() - b.rid.getTimestamp().getTime());
     const stats = ContestModel.RULES.oc.stat(tdoc, journal);
-    await ContestModel.setStatus(domainId, tid, uid, { journal, ...stats });
+    await ContestModel.setStatus(domainId, tid, statusUid, { journal, ...stats });
 }
 
 export function apply(ctx: Context) {
@@ -191,7 +204,9 @@ export function apply(ctx: Context) {
         // h.args holds raw (unconverted) params: tid is still a string here.
         const tid = h.args?.tid;
         if (tid && h.tdoc?.rule === 'oc' && h.user?._id) {
-            await recalcOcStatus(h.args.domainId, new ObjectId(tid), h.user._id);
+            // Team contestants submit under h.team (the vuid); recalc resolves it
+            // again for older callers that only know the member uid.
+            await recalcOcStatus(h.args.domainId, new ObjectId(tid), h.team ?? h.user._id);
         }
     });
     ctx.on('record/judge', async (rdoc: any) => {

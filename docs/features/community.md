@@ -47,4 +47,20 @@
 - 实现要点：包装 `ProblemSubmitHandler.prepare` 放行已参赛用户的 `ContestNotLiveError`，
   `ProblemDetailHandler._prepare` 赛后保持 `mode='contest'`；`handler/after/ProblemSubmit#post`
   与 `record/judge` 触发 `recalcOcStatus` 重打 `late` 标记并重算。
+- **组队赛（Hydro 5.1）**：比赛状态记在队伍虚拟 uid（负数 `vuser`）上，`recalcOcStatus`
+  先用 `ContestModel.getTeamVid` 把成员换算成队伍 uid，再读写 `tsdoc`；补题时限按队伍的
+  `startAt` 计算。排行榜显示队名 + 队员，队列里的 `late` 标记同样落在队伍状态上。
+  5.0.x 没有组队字段时自动退回个人逻辑。
 - 文案在 `locales/zh.yaml` 的 Contest Rules 节；比赛列表配色在 `frontend/contest-oc.css`。
+
+## 组队参赛（Hydro 5.1）
+
+- 队伍管理完全走核心：`/contest/team`（建队 / 邀请 / 接受 / 拒绝 / 退出），OI33 只在比赛列表
+  侧栏补了「我的队伍」入口（5.0.x 不渲染）。
+- 比赛编辑页的「允许团队参赛」开关只在 5.1 出现；已开启的队伍赛不可再关闭（核心约束）。
+- 报名：比赛详情页侧栏会弹出个人 / 队伍选择框（核心模板），OI33 的 `contest_detail.html`
+  与核心一致，无需额外改动。
+- 排行榜：`templates/partials/scoreboard.html` 对 `teamMembers` 行渲染队名 + 队员；用户宏对
+  虚拟用户优先显示 `displayName`，避免出现 `team:<uid>:<rand>` 内部名。
+- 比赛奖励：`/oi33/cat-food/grant/contest-reward` 会把队伍得分按 `members` 展开到队员，
+  每人各计一份（预览页可删减），负数 vuid 永远不会出现在发放 JSON 里。

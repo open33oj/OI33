@@ -159,15 +159,39 @@ class CatFoodContestRewardHandler extends Handler {
             parsed.domainId || domainId, { docId: tdoc.docId, attend: 1 },
         ).toArray();
         const grantReason = reasonInput || `《${tdoc.title}》比赛奖励`.slice(0, 100);
-        const rows: any[] = tsdocs
-            .filter((tsdoc: any) => (tsdoc.score || 0) > 0)
-            .map((tsdoc: any) => ({
-                uid: tsdoc.uid,
-                score: tsdoc.score || 0,
-                amount: Math.round((tsdoc.score || 0) * multiplier),
-            }))
-            .filter((row) => row.amount >= 1)
-            .sort((a, b) => b.score - a.score || a.uid - b.uid);
+        // Hydro 5.1 team contests keep one status row per team, keyed by the
+        // team's negative vuid and carrying `members`. Expand each team row to
+        // its members (every member receives the score-based amount once, and
+        // the virtual uid itself is never granted). 5.0.x has no `members`, so
+        // the loop degenerates to the original per-user behaviour.
+        const byUid = new Map<number, { uid: number; score: number; amount: number; team: string }>();
+        for (const tsdoc of tsdocs) {
+            const score = Number((tsdoc as any).score) || 0;
+            if (score <= 0) continue;
+            const amount = Math.round(score * multiplier);
+            if (amount < 1) continue;
+            const members = Array.isArray((tsdoc as any).members) && (tsdoc as any).members.length
+                ? (tsdoc as any).members
+                : [(tsdoc as any).uid];
+            const teamName = members.length > 1 ? String((tsdoc as any).displayName || '') : '';
+            for (const rawUid of members) {
+                const uid = Number(rawUid);
+                if (!Number.isSafeInteger(uid) || uid <= 0) continue;
+                const prev = byUid.get(uid);
+                if (prev) {
+                    prev.amount += amount;
+                    prev.score = Math.max(prev.score, score);
+                    if (teamName && !prev.team.includes(teamName)) {
+                        prev.team = prev.team ? `${prev.team} / ${teamName}` : teamName;
+                    }
+                } else {
+                    byUid.set(uid, {
+                        uid, score, amount, team: teamName,
+                    });
+                }
+            }
+        }
+        const rows: any[] = [...byUid.values()].sort((a, b) => b.score - a.score || a.uid - b.uid);
         if (!rows.length) throw new ForbiddenError('该比赛没有可结算的正分参赛记录。');
         if (rows.length > MAX_BATCH_ITEMS) {
             throw new ForbiddenError(`正分参赛者超过批量发放上限 ${MAX_BATCH_ITEMS} 人，请先缩小范围。`);

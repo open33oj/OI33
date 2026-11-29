@@ -28,7 +28,9 @@
     <span class="icon icon-check"></span>
     {% endif %}
 
-    {% if (handler.user.realname_flag or 0) >= 2 and udoc.realname_name %}
+    {% if _oi33Virtual and udoc.displayName %}
+      {{ udoc.displayName }}
+    {% elif (handler.user.realname_flag or 0) >= 2 and udoc.realname_name %}
       [{{ udoc.realname_name }}]{{ udoc.uname }}
     {% else %}
       {{ udoc.uname }}
