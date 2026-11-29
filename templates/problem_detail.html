@@ -30,18 +30,31 @@
 </script>
 {% if not tdoc %}
   {% block ogp %}
-    {% set preferredLang = handler.request.query.lang or handler.user.viewLang or handler.session.viewLang %}
-    {% set renderredContent = pdoc.content|content(preferredLang, pdoc.html) %}
-    {% set langs = pdoc.content|contentLang %}
-    {% for k in langs %}
+    {% if statements is defined and stmtLangs is defined %}
+    {# Hydro 5.1+: render the selected statement (language + file) for preview. #}
+    {% set oi33_ogp_content = statements|statementRender(preferredLang, null, pdoc) %}
+    {% for k in stmtLangs %}
       {% if k != preferredLang %}
         <meta property="og:locale:alternate" content="{{ k }}" />
       {% else %}
         <meta property="og:locale" content="{{ k }}" />
       {% endif %}
     {% endfor %}
+    {% else %}
+    {# Hydro 5.0.x: statements still live in pdoc.content. #}
+    {% set preferredLang = handler.request.query.lang or handler.user.viewLang or handler.session.viewLang %}
+    {% set oi33_ogp_content = pdoc.content|content(preferredLang, pdoc.html) %}
+    {% set oi33_ogp_langs = pdoc.content|contentLang %}
+    {% for k in oi33_ogp_langs %}
+      {% if k != preferredLang %}
+        <meta property="og:locale:alternate" content="{{ k }}" />
+      {% else %}
+        <meta property="og:locale" content="{{ k }}" />
+      {% endif %}
+    {% endfor %}
+    {% endif %}
     <meta property="og:title" content="{{ pdoc.pid|default(pdoc.docId) }}. {{ pdoc.title }} - {{ model.system.get('server.name') }}" />
-    <meta property="og:description" content="{{ renderredContent|problemPreview|truncate(100, true) }}" />
+    <meta property="og:description" content="{{ oi33_ogp_content|problemPreview|truncate(100, true) }}" />
   {% endblock %}
 {% endif %}
 <div class="row" data-sticky-parent>
@@ -123,7 +136,9 @@
         <div class="section__header non-scratchpad--hide">
           <h1 class="section__title">{{ pdoc.title }}</h1>
         </div>
-        {% if pdoc.content|contentLang|length > 1 %}
+        {# Hydro 5.0.x renders the language tabs here; 5.1 moved them into
+           partials/problem_description.html together with the file tabs. #}
+        {% if statements is not defined and pdoc.content|contentLang|length > 1 %}
         <div class="section__tab-container">
           <div class="section__tab-header-wrapper">
             <ul class="section__tab-header flex-row">

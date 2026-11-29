@@ -4,6 +4,7 @@ import {
 import { oi33Model } from '../../model';
 import { AI_MAX_TOKENS, aiChat, aiChatStream, aiResolveChatConfig } from '../../model/ai';
 import { checkOi33Admin, checkUserFlag } from '../utils';
+import { getProblemStatementText } from './problem-text';
 import {
     DIFFICULTY_MARKER, DIFFICULTY_SYSTEM_PROMPT, SUMMARY_DIFFICULTY_TAIL, SUMMARY_SYSTEM_PROMPT, optimizeProblemContent,
 } from './prompts';
@@ -150,7 +151,7 @@ export class Ai33SummaryHandler extends Handler {
         if (action === 'regenerate') {
             const pdoc = await global.Hydro.model.problem.get(domainId, pid).catch(() => null);
             if (!pdoc) throw new NotFoundError(pid);
-            const fullText = [`# ${pdoc.title || ''}`, '', optimizeProblemContent(pdoc.content || '')].join('\n');
+            const fullText = [`# ${pdoc.title || ''}`, '', optimizeProblemContent(await getProblemStatementText(pdoc))].join('\n');
             // One call produces both the summary and the difficulty.
             const { summary, difficulty } = await generateProblemSummaryWithDifficulty(
                 domainId, pdoc.docId, fullText, cfg.summary_model,
@@ -208,7 +209,7 @@ async function runSummaryBatch(domainId: string, problems: any[]) {
                 // Fresh generation returns the difficulty in the same call.
                 let freshDifficulty: number | null = null;
                 if (!brief) {
-                    const fullText = [`# ${pdoc.title || ''}`, '', optimizeProblemContent(pdoc.content || '')].join('\n');
+                    const fullText = [`# ${pdoc.title || ''}`, '', optimizeProblemContent(await getProblemStatementText(pdoc))].join('\n');
                     const result = await generateProblemSummaryWithDifficulty(domainId, pdoc.docId, fullText, cfg.summary_model);
                     brief = result.summary;
                     freshDifficulty = result.difficulty;
@@ -360,7 +361,7 @@ export class Ai33SummaryStreamHandler extends ConnectionHandler {
         const cfg = await oi33Model.aiGetConfig();
         try {
             if (action === 'regenerate') {
-                const fullText = [`# ${pdoc.title || ''}`, '', optimizeProblemContent(pdoc.content || '')].join('\n');
+                const fullText = [`# ${pdoc.title || ''}`, '', optimizeProblemContent(await getProblemStatementText(pdoc))].join('\n');
                 this.send({ status: 'generating' });
                 // One call streams the summary and ends with the difficulty marker.
                 const { summary, difficulty } = await generateProblemSummaryWithDifficulty(

@@ -6,6 +6,7 @@ import { AI_MAX_TOKENS, aiChatStream, aiResolveChatConfig } from '../../model/ai
 import {
     STATUS_NAMES, buildPrompts, contestBlockReason, formatMoney, getAccessState, isTeacherUser, optimizeProblemContent,
 } from './prompts';
+import { getProblemStatementText } from './problem-text';
 import { generateProblemSummary } from './summary';
 
 // Problems whose summary is currently being generated in the background.
@@ -52,8 +53,9 @@ export class Ai33AnalyzePageHandler extends Handler {
             || (global.Hydro as any).langs?.[rdoc.lang];
         const languageName = langConfig?.display || rdoc.lang;
 
+        const problemText = pdoc ? await getProblemStatementText(pdoc) : '';
         const brief = summary?.content
-            || (pdoc ? [`# ${pdoc.title || ''}`, '', optimizeProblemContent(pdoc.content || '')].join('\n') : '(题目信息无法获取)');
+            || (pdoc ? [`# ${pdoc.title || ''}`, '', optimizeProblemContent(problemText)].join('\n') : '(题目信息无法获取)');
         const { systemPrompt, userPrompt } = buildPrompts(rdoc, brief, access.isTeacher, languageName, aiCfg);
         const aiPrompt = `【System Prompt】\n${systemPrompt}\n\n【User Prompt】\n${userPrompt}`;
 
@@ -247,7 +249,7 @@ export class Ai33AnalyzeStreamHandler extends ConnectionHandler {
             if (cached?.content) {
                 brief = cached.content;
             } else {
-                brief = [`# ${pdoc.title || ''}`, '', optimizeProblemContent(pdoc.content || '')].join('\n');
+                brief = [`# ${pdoc.title || ''}`, '', optimizeProblemContent(await getProblemStatementText(pdoc))].join('\n');
                 const key = `${rdoc.domainId}:${rdoc.pid}`;
                 if (!summaryInFlight.has(key)) {
                     summaryInFlight.add(key);

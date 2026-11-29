@@ -48,6 +48,28 @@
           </div>
           {{ form.form_end({row:false, help_text:'洛谷难度标识'}) }}
           </div>
+          {% if statementsJSON is defined %}
+          {# Hydro 5.1+: statements live in their own collection and the editor
+             bundle fills these containers. #}
+          <div class="section__tab-container nojs--hide">
+            <div class="section__tab-header-wrapper">
+              <ul class="section__tab-header" id="statement-tabs"></ul>
+            </div>
+          </div>
+          <div class="flex-row nojs--hide" id="statement-props" style="margin:8px 0"></div>
+          <div class="nojs--hide" id="statement-editor-area"></div>
+          <input type="file" id="statement-file-input" style="display:none">
+          <textarea name="content" class="textbox hasjs--hide" data-markdown-upload style="height: 500px">{% if pdoc %}{{ statementsJSON }}{% else %}{% include 'partials/problem_default.md' %}{% endif %}</textarea>
+          <script>
+          {{ set(UiContext, {
+            statementLangs: statementLangs,
+            problemCreate: page_name == 'problem_create',
+            additionalFiles: additional_file or []
+          }) }}
+          </script>
+          {% else %}
+          {# Hydro 5.0.x: single markdown textarea plus the legacy multi-language
+             tabs handled by the old problem_edit editor chunk. #}
           <div class="section__tab-container nojs--hide">
           <div class="section__tab-header-wrapper">
             <ul class="section__tab-header">
@@ -60,6 +82,7 @@
           </div>
           <div><textarea data-editor{% if page_name == 'problem_edit' %} autofocus{% endif %} class="textbox auto-resize nojs--hide"></textarea></div>
           <textarea name="content" class="textbox hasjs--hide" data-markdown-upload style="height: 500px">{% if pdoc %}{{ pdoc['content']|toString }}{% else %}{% include 'partials/problem_default.md' %}{% endif %}</textarea>
+          {% endif %}
           <div class="row"><div class="columns">
           {% if page_name == 'problem_edit' %}
             <button type="submit" class="rounded primary button">
