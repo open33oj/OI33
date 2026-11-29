@@ -137,12 +137,12 @@ async function normalizeImportEntry(raw: any, index: number): Promise<ImportEntr
 
 async function renderManage(
     handler: any, domainId: string, uidText: string, domainText: string, dateText: string,
-    error = '', notification = '',
+    error = '', notice = '',
 ) {
     const targetDomain = await requireDomain(domainText || domainId);
     const date = requireDate(dateText);
     const body: any = {
-        targetDomain, date, uidText, domainText: targetDomain, dateText: date, error, notification,
+        targetDomain, date, uidText, domainText: targetDomain, dateText: date, error, notice,
         udoc: null, task: null, plan: null, taskProblemsText: '', planSections: [], isRewarded: false,
     };
     if (!String(uidText || '').trim()) return body;
@@ -166,11 +166,11 @@ class DailyManageHandler extends Handler {
     @query('uid', Types.String, true)
     @query('domain', Types.String, true)
     @query('date', Types.String, true)
-    @query('notification', Types.String, true)
-    async get(domainId: string, uid = '', domain = '', date = '', notification = '') {
+    @query('dailyNotice', Types.String, true)
+    async get(domainId: string, uid = '', domain = '', date = '', dailyNotice = '') {
         await checkOi33Admin(this.user._id);
         this.response.template = 'oi33_daily_manage.html';
-        this.response.body = await renderManage(this, domainId, uid, domain, date, '', notification);
+        this.response.body = await renderManage(this, domainId, uid, domain, date, '', dailyNotice);
     }
 
     @param('uid', Types.String)
@@ -215,7 +215,7 @@ class DailyManageHandler extends Handler {
                     uid: String(uid),
                     domain: targetDomain,
                     date: dateValue,
-                    notification: mode === 'clear' ? '已清空该日任务' : '已保存每日任务',
+                    dailyNotice: mode === 'clear' ? '已清空该日任务' : '已保存每日任务',
                 },
             });
         } catch (e: any) {
