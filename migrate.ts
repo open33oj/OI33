@@ -14,6 +14,7 @@ import {
     algorithmDropBasicsSection,
 } from './model/algorithm';
 import { judgeMonitorMigrateFromSettings } from './model/judge-monitor';
+import { ensureDailyNavEntries } from './model/nav';
 import { previewRetireActiveContribution } from './model/cat';
 
 // hydrooj's `db` export is a Proxy over MongoService, which only exposes
@@ -178,6 +179,7 @@ export async function migrate() {
         algorithmBasicsItemsRemoved: 0,
         algorithmBasicsRatingsRemoved: 0,
         judgeMonitorImported: false,
+        dailyNavAdded: false,
         blindboxLegacyLogs: 0,
         blindboxLegacySpends: 0,
         blindboxLegacyRefunds: 0,
@@ -637,6 +639,14 @@ export async function migrate() {
         result.auctionLegacyUnbidDepositsRefunded = delist.depositsRefunded;
     } catch (e: any) {
         result.errors.push(`Step 20 (legacy unbid auctions → cancelled): ${e.message}`);
+    }
+
+    try {
+        // Step 21: 把「每日任务 / 每日 33 题」入口补进已经自定义过的侧边栏。
+        // 新安装的默认侧栏已内置；显式配置为 [] 的侧栏保持原样。
+        result.dailyNavAdded = await ensureDailyNavEntries();
+    } catch (e: any) {
+        result.errors.push(`Step 21 (daily nav entries): ${e.message}`);
     }
 
     return result;

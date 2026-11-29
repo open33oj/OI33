@@ -43,7 +43,12 @@ export function applyTokenPatches(ctx: Context) {
         /^\/oi33\/admin(\/|$)/,
         /^\/oi33\/requests(\/|$)/,
         /^\/oi33\/tokens(\/|$)/,
+        // Daily task / daily-33 API: GET is available to every token, while
+        // POST additionally requires the `daily:write` scope (checked below).
+        /^\/oi33\/api\/daily(\/|$)/,
     ];
+
+    const DAILY_WRITE_ROUTES = /^\/oi33\/api\/daily\/(task|plan)(\/|$)/;
 
     function isReadonlyRoute(path: string): boolean {
         return READONLY_ROUTE_PATTERNS.some((re) => re.test(path));
@@ -97,12 +102,20 @@ export function applyTokenPatches(ctx: Context) {
         const udoc = await UserModel.getById(domainId, tokenDoc.uid);
         if (!udoc) throw new Error('Invalid token user');
 
+        const scopes = Array.isArray(tokenDoc.scopes) && tokenDoc.scopes.length
+            ? tokenDoc.scopes
+            : ['read'];
         h.user = udoc;
-        h.user.__oi33_token_readonly = true;
+        h.user.__oi33_token_scopes = scopes;
+        h.user.__oi33_token_domains = Array.isArray(tokenDoc.domains) ? tokenDoc.domains : ['*'];
+        h.user.__oi33_token_readonly = !scopes.includes('daily:write');
         if (h.context?.HydroContext) h.context.HydroContext.user = udoc;
 
         if (!READONLY_METHODS.has(h.request.method)) {
-            throw new Error('Read-only token cannot perform write operations');
+            const canWriteDaily = scopes.includes('daily:write') && DAILY_WRITE_ROUTES.test(h.request.path);
+            if (!canWriteDaily) {
+                throw new Error('Read-only token cannot perform write operations');
+            }
         }
         if (!isReadonlyRoute(h.request.path)) {
             throw new Error('This route is not available via token');

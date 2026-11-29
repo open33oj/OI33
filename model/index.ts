@@ -19,6 +19,7 @@ import * as auctionModel from './auction';
 import * as contractModel from './contract';
 import * as algorithmModel from './algorithm';
 import * as homeConfigModel from './home-config';
+import * as dailyModel from './daily';
 import * as blindboxModel from './blindbox';
 import * as solutionFeatureModel from './solution-feature';
 import * as judgeMonitorModel from './judge-monitor';
@@ -73,6 +74,7 @@ const oi33Model = {
     ...contractModel,
     ...algorithmModel,
     ...homeConfigModel,
+    ...dailyModel,
     ...blindboxModel,
     ...solutionFeatureModel,
     ...judgeMonitorModel,
@@ -131,6 +133,8 @@ declare module 'hydrooj' {
         oi33_user_algorithm: import('./types').Oi33UserAlgorithm;
         oi33_algorithm_config: import('./types').Oi33AlgorithmConfig;
         oi33_home_config: import('./types').Oi33HomeConfig;
+        oi33_daily_task: import('./types').Oi33DailyTask;
+        oi33_daily_plan: import('./types').Oi33DailyPlan;
         oi33_medal_blindbox: import('./types').Oi33MedalBlindbox;
         oi33_medal_blindbox_log: import('./types').Oi33BlindboxLog;
         oi33_solution_config: import('./types').Oi33SolutionConfig;

@@ -24,6 +24,10 @@ import { apply as applySolution } from './handler/solution';
 import { apply as applyBlindbox } from './handler/blindbox';
 import { apply as applyDiscuss } from './handler/discuss';
 import { apply as applyOps } from './handler/ops';
+import { apply as applyDaily } from './handler/daily';
+import { apply as applyDailyApi } from './handler/daily-api';
+import { apply as applyDailyAdmin } from './handler/daily-admin';
+import { apply as applyAssetRanking } from './handler/ranking';
 import { apply as applyNav } from './handler/nav';
 import { apply as applyTheme } from './handler/theme';
 import { backfillAllCatFood } from './model/user';
@@ -43,6 +47,7 @@ import { ensureContractIndexes } from './model/contract';
 import { ensureLogIndexes } from './model/log';
 import { ensureAlgorithmIndexes } from './model/algorithm';
 import { ensureBlindboxIndexes } from './model/blindbox';
+import { ensureDailyIndexes } from './model/daily';
 import {
     markTaskError, markTaskStart, markTaskSuccess, recordApplyFailure,
 } from './model/ops-status';
@@ -273,6 +278,10 @@ export async function apply(ctx: Context) {
         ['blindbox', applyBlindbox],
         ['discuss', applyDiscuss],
         ['ops', applyOps],
+        ['daily', applyDaily],
+        ['dailyApi', applyDailyApi],
+        ['dailyAdmin', applyDailyAdmin],
+        ['assetRanking', applyAssetRanking],
     ];
     for (const [name, fn] of parts) {
         await applyPart(name, ctx, fn);
@@ -305,6 +314,7 @@ export async function apply(ctx: Context) {
                 await ensureContractIndexes();
                 await ensureAlgorithmIndexes();
                 await ensureLogIndexes();
+                await ensureDailyIndexes();
                 await maintainCatCanMarket();
                 await maintainSchoolCatRewards().catch((e) => console.error('[oi33] weekly big-cat reward failed:', e));
                 await maintainCatCellRewards();

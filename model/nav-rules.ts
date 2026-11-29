@@ -38,9 +38,9 @@ export interface NavLink {
 
 // The sprite in templates/partials/nav.html defines exactly these symbols.
 export const NAV_ICONS = new Set([
-    'activity', 'award', 'book', 'book-open', 'can', 'cap', 'chart', 'chat',
+    'activity', 'award', 'book', 'book-open', 'calendar', 'can', 'cap', 'chart', 'chat',
     'clipboard', 'copy', 'crown', 'dot', 'file-text', 'flask', 'gift', 'hammer',
-    'home', 'layers', 'message', 'paw', 'pen', 'settings', 'shield', 'trophy', 'users',
+    'home', 'layers', 'message', 'ordered_list', 'paw', 'pen', 'settings', 'shield', 'trophy', 'unordered_list', 'users',
 ]);
 
 const MAX_GROUPS = 24;
@@ -173,6 +173,12 @@ export const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
             { node: 'training_main', icon: 'cap' },
             { node: 'contest_main', icon: 'trophy' },
             { node: 'homework_main', icon: 'clipboard' },
+            {
+                label: '每日任务', href: '/oi33/daily', icon: 'calendar', prefix: 'oi33_daily', exact: true, login: true,
+            },
+            {
+                label: '每日 33 题', href: '/oi33/daily-33', icon: 'ordered_list', prefix: 'oi33_daily_33', exact: true, login: true,
+            },
             { node: 'record_main', icon: 'activity' },
         ],
     },
@@ -181,9 +187,7 @@ export const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
         items: [
             { node: 'ranking', icon: 'chart' },
             { node: 'discussion_main', icon: 'chat' },
-            { label: '题目讨论', href: '/oi33/discuss/problem', icon: 'message', prefix: 'oi33_problem_discussions' },
             { label: '喵喵广场', href: '/oi33/meow', icon: 'chat', prefix: 'oi33_meow' },
-            { label: '题解', href: '/oi33/solutions', icon: 'file-text', prefix: 'oi33_solution' },
             { label: '百科', href: '/oi33/wiki', icon: 'book-open', prefix: 'oi33_wiki' },
         ],
     },

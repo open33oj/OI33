@@ -37,8 +37,9 @@
 
 - **OAuth2**：`oi33_oauth_client/code/token/refresh`；授权码 10 分钟一次性；
   `client_secret` 仅创建时显示；PKCE 支持；`/oi33/oauth/{authorize,token,userinfo,revoke}`。
-- **只读 Token**：`33tok_` 前缀，Bearer 鉴权，所有写请求在 `handler/create` 阶段被拒；
-  用于 MCP/Agent，文档见 [API.md](../../API.md)。跳过 `/oi33/oauth/*`。
+- **API Token**：`33tok_` 前缀，Bearer 鉴权，默认只读（所有写请求在 `handler/create` 阶段被拒）；
+  创建时勾选「允许布置每日任务」会带 `daily:write`，只允许 POST `/oi33/api/daily/task` 与
+  `/oi33/api/daily/plan`。用于 MCP/Agent 与外部发任务电脑，文档见 [API.md](../../API.md)。跳过 `/oi33/oauth/*`。
 - 页面：`/oi33/oauth/clients`、`/oi33/tokens`。
 
 ## Paste / Wiki

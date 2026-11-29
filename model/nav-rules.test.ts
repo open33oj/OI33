@@ -132,6 +132,9 @@ test('built-in default config is valid and covers the main nav', () => {
     const nodes = groups.flatMap((group) => group.items.map((item) => item.node)).filter(Boolean);
     assert.ok(nodes.includes('problem_main'));
     assert.ok(nodes.includes('discussion_main'));
+    const hrefs = groups.flatMap((group) => group.items.map((item) => item.href)).filter(Boolean);
+    assert.ok(hrefs.includes('/oi33/daily'));
+    assert.ok(hrefs.includes('/oi33/daily-33'));
     const titles = groups.map((group) => group.title);
     assert.deepEqual(titles, ['', '社区', '更多功能', '管理']);
     for (const group of groups) {

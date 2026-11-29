@@ -16,6 +16,12 @@ export async function checkOi33Admin(uid: number): Promise<number> {
     return flag;
 }
 
+export async function checkOi33Executive(uid: number): Promise<number> {
+    const flag = await checkUserFlag(uid);
+    if (flag < 3) throw new ForbiddenError('仅行政管理员可以使用此功能。');
+    return flag;
+}
+
 // The one place that turns a list of uids into renderable user docs: core
 // getList (patched to merge oi33 fields) + a defensive merge for callers that
 // pass raw docs, + the viewer-facing anonymity rules. Centralizing this removes

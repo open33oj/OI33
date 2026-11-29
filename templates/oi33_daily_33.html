@@ -1,0 +1,116 @@
+{% set page_name = "oi33_daily_33" %}
+{% import "partials/oi33_difficulty.html" as oi33diff %}
+{% extends "layout/basic.html" %}
+{% block content %}
+{{ oi33diff.style() }}
+<style>
+  .oi33-daily33-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .oi33-daily33-meta { color:var(--oi33-card-muted, var(--oi33-muted)); font-size:.9em; }
+  .oi33-daily33-progress { min-width:180px; }
+  .oi33-daily33-progress__bar { height:6px; border-radius:999px; background:var(--oi33-card-hover, var(--oi33-hover)); overflow:hidden; margin-top:4px; }
+  .oi33-daily33-progress__bar > span { display:block; height:100%; background:var(--oi33-accent); }
+  .oi33-daily33-section .section__header { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+  .oi33-daily33-section .section__title { margin:0; }
+  .oi33-daily33-count { font-size:.85em; color:var(--oi33-card-muted, var(--oi33-muted)); }
+  .oi33-daily33-table .col--idx { width:3rem; text-align:right; }
+  .oi33-daily33-table .col--difficulty { width:7rem; }
+  .oi33-daily33-table .col--status { width:5.5rem; }
+  .oi33-daily33-table td { vertical-align:middle; }
+  .oi33-daily33-title { display:flex; gap:.35rem; align-items:baseline; flex-wrap:wrap; }
+  .oi33-daily33-note { color:var(--oi33-card-muted, var(--oi33-muted)); font-size:.85em; }
+  .oi33-daily33-tags { display:flex; gap:.25rem; flex-wrap:wrap; }
+  .oi33-daily33-tag { padding:0 .35em; border:1px solid var(--oi33-card-border, var(--oi33-border)); border-radius:4px; font-size:.75em; color:var(--oi33-card-muted, var(--oi33-muted)); }
+  .oi33-daily33-state { font-size:.85em; }
+  .oi33-daily33-state.is-ok { color:var(--oi33-ok, #2e7d32); }
+  .oi33-daily33-state.is-try { color:var(--oi33-warn, #b26a00); }
+  .oi33-daily33-state.is-todo { color:var(--oi33-card-muted, var(--oi33-muted)); }
+  .oi33-daily33-empty { padding:2rem 0; text-align:center; color:var(--oi33-card-muted, var(--oi33-muted)); }
+</style>
+<div class="row">
+  <div class="medium-12 columns">
+    <div class="section">
+      <div class="section__header">
+        <div class="oi33-daily33-head" style="width:100%;">
+          <div>
+            <h1 class="section__title" style="margin:0;">每日 33 题{% if not isSelf %} · UID {{ targetUid }}{% endif %}</h1>
+            <div class="oi33-daily33-meta">
+              {% if view %}
+                {{ view.plan.date }} 的题单
+                {% if view.fallback %}（今天没有布置，沿用 {{ view.plan.date }} 的题单）{% endif %}
+              {% else %}
+                {{ selectedDate }}
+              {% endif %}
+            </div>
+          </div>
+          {% if view %}
+          <div class="oi33-daily33-progress">
+            <div class="oi33-daily33-meta">已完成 {{ view.solvedCount }} / {{ view.total }}</div>
+            {% if view.total %}<div class="oi33-daily33-progress__bar"><span style="width:{{ (view.solvedCount * 100 / view.total) | round(1) }}%"></span></div>{% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% if view and view.plan.note %}
+      <div class="section__body"><p class="oi33-hint" style="margin:0;">{{ view.plan.note }}</p></div>
+      {% endif %}
+    </div>
+
+    {% if not view %}
+    <div class="section">
+      <div class="section__body oi33-daily33-empty">
+        <p>今天还没有布置每日 33 题。</p>
+        <p class="oi33-hint">前一天有题单时会自动沿用；管理员可以通过 API 布置新的题单。</p>
+      </div>
+    </div>
+    {% else %}
+      {% for section in sections %}
+      <div class="section oi33-daily33-section">
+        <div class="section__header">
+          <h2 class="section__title">{{ section.title }}</h2>
+          <span class="oi33-daily33-count">{{ section.problems | length }} 题</span>
+        </div>
+        <div class="section__body no-padding">
+          <table class="data-table oi33-daily33-table">
+            <colgroup>
+              <col class="col--idx"><col><col class="col--difficulty"><col><col class="col--status">
+            </colgroup>
+            <thead>
+              <tr><th>#</th><th>题目</th><th>难度</th><th>标签</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+              {% for p in section.problems %}
+              <tr>
+                <td class="col--idx">{{ loop.index }}</td>
+                <td>
+                  <div class="oi33-daily33-title">
+                    <a href="{{ url('problem_detail', pid=p.pid) }}">{{ p.title }}</a>
+                    <span class="oi33-daily33-note">{{ p.pid }}</span>
+                  </div>
+                  {% if p.note %}<div class="oi33-daily33-note">{{ p.note }}</div>{% endif %}
+                </td>
+                <td>{{ oi33diff.render(p.difficulty) }}</td>
+                <td>
+                  <div class="oi33-daily33-tags">
+                    {% for tag in (p.tags or []) %}<span class="oi33-daily33-tag">{{ tag }}</span>{% endfor %}
+                  </div>
+                </td>
+                <td>
+                  {% if p.accepted %}
+                  <span class="oi33-daily33-state is-ok">已通过</span>
+                  {% elif p.attempted %}
+                  <span class="oi33-daily33-state is-try">尝试过</span>
+                  {% else %}
+                  <span class="oi33-daily33-state is-todo">未做</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% set page_name = "oi33_daily" %}
+{% import "partials/oi33_difficulty.html" as oi33diff %}
+{% import "components/cat_food.html" as catFood %}
+{% extends "layout/basic.html" %}
+{% block content %}
+{{ oi33diff.style() }}
+<style>
+  .oi33-daily-head { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+  .oi33-daily-head__month { display:flex; align-items:center; gap:.6rem; }
+  .oi33-daily-head__month h2 { margin:0; font-size:1.15rem; }
+  .oi33-daily-cal { margin-top:.25rem; }
+  .oi33-daily-cal__dow,
+  .oi33-daily-cal__grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
+  .oi33-daily-cal__dow { margin-bottom:6px; }
+  .oi33-daily-cal__dow span { text-align:center; font-size:.8em; color:var(--oi33-card-muted, var(--oi33-muted)); }
+  .oi33-daily-cal__day {
+    position:relative; display:flex; flex-direction:column; gap:4px; min-height:86px;
+    padding:6px 7px; border:1px solid var(--oi33-card-border, var(--oi33-border));
+    border-radius:8px; background:var(--oi33-card-bg, transparent);
+    color:inherit; text-decoration:none; transition:border-color .15s, background .15s;
+  }
+  .oi33-daily-cal__day:hover { border-color:var(--oi33-accent); background:var(--oi33-card-hover, var(--oi33-hover)); text-decoration:none; }
+  .oi33-daily-cal__day.is-outside { opacity:.38; }
+  .oi33-daily-cal__day.is-today { border-color:var(--oi33-accent); }
+  .oi33-daily-cal__day.is-selected { box-shadow:0 0 0 2px var(--oi33-accent-weak, rgba(85,182,226,.25)); border-color:var(--oi33-accent); }
+  .oi33-daily-cal__day.is-complete { background:color-mix(in srgb, var(--oi33-ok, #2e7d32) 10%, transparent); }
+  .oi33-daily-cal__num { font-weight:600; font-size:.95em; line-height:1.1; }
+  .oi33-daily-cal__today { position:absolute; top:6px; right:7px; font-size:.65em; color:var(--oi33-accent); }
+  .oi33-daily-cal__dots { display:flex; gap:3px; }
+  .oi33-daily-cal__dot { width:9px; height:9px; border-radius:50%; border:1px solid var(--oi33-card-border, var(--oi33-border)); }
+  .oi33-daily-cal__dot.is-done { background:var(--oi33-ok, #2e7d32); border-color:var(--oi33-ok, #2e7d32); }
+  .oi33-daily-cal__reward { margin-top:auto; font-size:.75em; color:var(--oi33-ok, #2e7d32); font-variant-numeric:tabular-nums; }
+  .oi33-daily-cal__miss { margin-top:auto; font-size:.72em; color:var(--oi33-card-muted, var(--oi33-muted)); }
+  .oi33-daily-task { padding:.55rem 0; border-bottom:1px solid var(--oi33-card-border, var(--oi33-border)); }
+  .oi33-daily-task:last-child { border-bottom:0; }
+  .oi33-daily-task__title { display:flex; gap:.4rem; align-items:baseline; }
+  .oi33-daily-task__idx { color:var(--oi33-card-muted, var(--oi33-muted)); font-size:.85em; }
+  .oi33-daily-task__meta { margin-top:.25rem; display:flex; gap:.4rem; align-items:center; flex-wrap:wrap; }
+  .oi33-daily-task__state { font-size:.8em; }
+  .oi33-daily-task__state.is-done { color:var(--oi33-ok, #2e7d32); }
+  .oi33-daily-task__state.is-todo { color:var(--oi33-card-muted, var(--oi33-muted)); }
+  .oi33-daily-reward { display:flex; gap:6px; margin-top:.5rem; }
+  .oi33-daily-reward__tier { flex:1; text-align:center; padding:6px 4px; border:1px solid var(--oi33-card-border, var(--oi33-border)); border-radius:8px; font-size:.8em; }
+  .oi33-daily-reward__tier.is-active { border-color:var(--oi33-ok, #2e7d32); color:var(--oi33-ok, #2e7d32); background:color-mix(in srgb, var(--oi33-ok, #2e7d32) 10%, transparent); }
+  .oi33-daily-reward__tier strong { display:block; font-size:1.05em; }
+  .oi33-daily-summary { display:flex; gap:1rem; flex-wrap:wrap; font-size:.85em; color:var(--oi33-card-muted, var(--oi33-muted)); }
+  @media (max-width: 640px) {
+    .oi33-daily-cal__day { min-height:62px; padding:4px 5px; }
+    .oi33-daily-cal__reward, .oi33-daily-cal__miss { display:none; }
+    .oi33-daily-cal__dot { width:7px; height:7px; }
+  }
+</style>
+<div class="row">
+  <div class="medium-8 columns">
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">每日任务{% if not isSelf %} · UID {{ targetUid }}{% endif %}</h1>
+        <div class="section__tools">
+          <a class="button" href="{{ url('oi33_daily', query={month: prevMonth}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">‹ 上个月</a>
+          <a class="button" href="{{ url('oi33_daily', query={month: nextMonth}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">下个月 ›</a>
+        </div>
+      </div>
+      <div class="section__body">
+        <div class="oi33-daily-head">
+          <div class="oi33-daily-head__month">
+            <h2>{{ monthLabel }}</h2>
+          </div>
+          <div class="oi33-daily-summary">
+            <span>本月任务 {{ summary.taskDays }} 天</span>
+            <span>全部完成 {{ summary.completedDays }} 天</span>
+            <span>奖励合计 {{ catFood.amount(summary.rewarded) }}</span>
+          </div>
+        </div>
+        <div class="oi33-daily-cal">
+          <div class="oi33-daily-cal__dow">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="oi33-daily-cal__grid">
+            {% for week in weeks %}
+              {% for cell in week %}
+              {% set day = days[cell.date] %}
+              <a class="oi33-daily-cal__day{% if not cell.inMonth %} is-outside{% endif %}{% if cell.date == today %} is-today{% endif %}{% if cell.date == selectedDate %} is-selected{% endif %}{% if day and day.task.problems.length and day.rewardTier >= day.task.problems.length %} is-complete{% endif %}"
+                 href="{{ url('oi33_daily', query={month: month, date: cell.date}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">
+                <span class="oi33-daily-cal__num">{{ cell.day }}</span>
+                {% if cell.date == today %}<span class="oi33-daily-cal__today">今天</span>{% endif %}
+                {% if day and day.task %}
+                  <span class="oi33-daily-cal__dots">
+                    {% for p in day.task.problems %}
+                    <span class="oi33-daily-cal__dot{% if p.docId in day.solvedPids %} is-done{% endif %}"></span>
+                    {% endfor %}
+                  </span>
+                  {% if day.rewardTier >= day.task.problems.length and day.task.problems.length and day.paidAmount %}
+                  <span class="oi33-daily-cal__reward">+{{ day.paidAmount }}g</span>
+                  {% elif cell.date < today %}
+                  <span class="oi33-daily-cal__miss">{{ day.solvedCount }}/{{ day.task.problems.length }}</span>
+                  {% endif %}
+                {% endif %}
+              </a>
+              {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="medium-4 columns">
+    <div class="section side">
+      <div class="section__header">
+        <h1 class="section__title">{{ selectedDate }} 任务</h1>
+      </div>
+      <div class="section__body">
+        {% if selected and selected.task %}
+          {% if selected.task.note %}<p class="oi33-hint">{{ selected.task.note }}</p>{% endif %}
+          {% for p in selected.task.problems %}
+          <div class="oi33-daily-task">
+            <div class="oi33-daily-task__title">
+              <span class="oi33-daily-task__idx">{{ loop.index }}.</span>
+              <a href="{{ url('problem_detail', pid=p.pid) }}">{{ p.title }}</a>
+              {% if p.docId in selected.solvedPids %}
+              <span class="oi33-daily-task__state is-done">已完成</span>
+              {% else %}
+              <span class="oi33-daily-task__state is-todo">未完成</span>
+              {% endif %}
+            </div>
+            <div class="oi33-daily-task__meta">
+              <span class="oi33-hint">{{ p.pid }}</span>
+              {{ oi33diff.render(p.difficulty) }}
+              {% if p.note %}<span class="oi33-hint">{{ p.note }}</span>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+          <div class="oi33-daily-reward">
+            {% for amount in rewardTiers %}
+            <div class="oi33-daily-reward__tier{% if selected.rewardTier >= loop.index %} is-active{% endif %}">
+              完成 {{ loop.index }} 题
+              <strong>{{ amount }}g</strong>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="oi33-hint" style="margin-top:.6rem;">
+            当前已完成 {{ selected.solvedCount }}/{{ selected.task.problems.length }} 题，
+            已发放 {{ catFood.amount(selected.task.rewardAmount or 0) }}。
+          </p>
+          {% if selected.task.rewardError %}
+          <p class="oi33-warn">{{ selected.task.rewardError }}</p>
+          {% endif %}
+        {% else %}
+          <p class="oi33-muted">当天没有布置每日任务。</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="section side">
+      <div class="section__header"><h1 class="section__title">奖励规则</h1></div>
+      <div class="section__body typo">
+        <p>每日任务最多 3 道题，按当天 04:00–次日 04:00（Asia/Shanghai）内的通过记录计算。</p>
+        <p>完成 1 / 2 / 3 题分别累计获得 <strong>150 / 250 / 333</strong> 猫粮（分档发放，不会重复）。</p>
+        <p class="oi33-hint">当天没有布置就没有任务；未认证用户暂不发放猫粮。</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

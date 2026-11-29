@@ -1,6 +1,6 @@
 import { randomBytes, createHash } from 'crypto';
 import { db } from 'hydrooj';
-import { Oi33Token } from './types';
+import { Oi33Token, Oi33TokenScope } from './types';
 
 export const tokenColl = db.collection('oi33_token');
 
@@ -12,7 +12,9 @@ function hashToken(raw: string): string {
     return createHash('sha256').update(raw).digest('hex');
 }
 
-export async function createToken(uid: number, name: string, domains: string[], expiresAt?: Date): Promise<{ _id: string; rawToken: string }> {
+export async function createToken(
+    uid: number, name: string, domains: string[], expiresAt?: Date, scopes: Oi33TokenScope[] = ['read'],
+): Promise<{ _id: string; rawToken: string }> {
     const rawToken = generateRawToken();
     const _id = randomBytes(8).toString('hex') + Date.now().toString(36);
     await tokenColl.insertOne({
@@ -22,6 +24,7 @@ export async function createToken(uid: number, name: string, domains: string[], 
         uid,
         name,
         domains,
+        scopes: scopes.includes('read') ? scopes : ['read', ...scopes],
         createdAt: new Date(),
         lastUsedAt: new Date(),
         expiresAt,

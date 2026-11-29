@@ -37,13 +37,16 @@
 | OC 赛制（One Chance） | 注册 `oc` 赛制，配置选项与 IOI 完全一致；每道题仅以比赛期间第一次提交的分数计分排名，成绩表每个分数后小括号内显示该题赛时最高分、总分后显示最高总分，不显示赛后补题分；已适配组队赛（队伍状态按 vuid 结算） | 比赛规则选择 |
 | 组队参赛（Hydro 5.1） | 队伍建队 / 邀请 / 接受 / 退出走核心 `/contest/team`；比赛编辑页可开启「允许团队参赛」，排行榜显示队名与队员；比赛奖励按队员逐个展开 | `/contest/team` |
 | 赛制规则卡片 | 所有比赛首页在比赛描述下方展示「赛制规则」卡片（赛制名 + 计分规则说明，覆盖 acm/oi/ioi/strictioi/ledo/oc） | 比赛详情页 |
+| 每日任务 | 作业式月历视图：外部发任务电脑通过 API Token 布置每天最多 3 道题；按当天通过记录自动发猫粮 150 / 250 / 333（完成 1 / 2 / 3 题累计）；历史每天完成情况可翻月查看；未布置则当天无任务 | `/oi33/daily` |
+| 每日 33 题 | 训练题单样式，三章 × 每章最多 11 题；由外部 AI 每天布置，未布置当天自动沿用最近一次题单；只推荐、不发奖励、不记完成历史 | `/oi33/daily-33` |
 | 管理仪表盘 | 统一查看所有数据 + 操作日志 | `/oi33/admin` |
 | 数据迁移 | 从老插件迁移数据到新集合 | `/oi33/migrate` |
 | Wiki 百科 | 分类目录、Markdown 页面 CRUD、JSON 批量导入/导出（仅管理员可编辑） | `/oi33/wiki/*` |
 | AT/CF 用户名 | 设置 AtCoder / Codeforces 用户名（走审批流程），rating 字段由后台脚本自动更新 | `/oi33/profile/edit/:uid` |
 | AT/CF Rating 排名 | 公开展示已绑定 AT/CF 用户的信息及 rating，支持按任意 rating 排序 | `/oi33/at-cf-rating` |
+| 资产排名 | 替换原 OJ 排名页：猫粮 + 猫罐头按当前卖出价 + 奖章折算（拍卖价 / 盲盒售价），显示奖章数量与总资产 | `/ranking` |
 | 统一资料审批 | 生日、实名、徽章、AT/CF 用户名 均走提交→审批流；未认证用户只能提交认证申请 | `/oi33/requests` |
-| MCP / Agent API 令牌 | 供外部 MCP 工具或 AI Agent 调用的只读 Bearer Token，可限定域和过期时间 | `/oi33/tokens` |
+| API 令牌 | 供 MCP / AI Agent / 外部发任务电脑调用的 Bearer Token，可限定域和过期时间；默认只读，可勾选「允许布置每日任务」获得 `daily:write` | `/oi33/tokens` |
 | OAuth2 登录 | 33OJ 作为 OAuth2 身份提供方，让其他网站实现「使用 33OJ 登录」 | `/oi33/oauth/*` |
 | 评测机监控 | 每 5 分钟检查心跳，离线/恢复时通过企业微信 Webhook 推送通知 | `/oi33/judge-monitor` |
 | AI 代码分析 | DeepSeek 思考模型流式点评提交代码，学生引导/教师诊断双 prompt，精简题意缓存，按 token 计费 | `/oi33/ai/*` |
@@ -71,7 +74,7 @@
 | `oi33_wiki` | Wiki 百科页面（含 `index` 页作为首页公告） |
 | `oi33_wiki_category` | Wiki 分类目录（默认：算法、公告） |
 | `oi33_request` | 资料修改审批（生日、实名、徽章、AT/CF 用户名） |
-| `oi33_token` | MCP / Agent API 令牌（SHA-256 哈希存储，只读） |
+| `oi33_token` | API 令牌（SHA-256 哈希存储；默认只读，可带 `daily:write`） |
 | `oi33_oauth_client` | OAuth2 客户端应用注册（client_id、secret hash、回调 URI、是否公开客户端） |
 | `oi33_oauth_code` | OAuth2 授权码（10 分钟有效，一次性） |
 | `oi33_oauth_token` | OAuth2 访问令牌（`33oat_` 前缀，SHA-256 哈希存储） |
@@ -243,8 +246,8 @@
 | `/oi33/migrate` | OI33 身份 ≥ 2 | 执行数据迁移 |
 | `/oi33/users` | OI33 身份 ≥ 2 | 查看全部用户数据 + 身份筛选 |
 | `/oi33/requests` | 已登录且身份为管理员/行政管理员 | 审批列表；管理员可批准 0-1，行政管理员可批准 0-2 |
-| `/oi33/tokens/create` | `PRIV_ALL` | 创建 MCP / Agent API 令牌 |
-| `/oi33/tokens/:id/delete` | `PRIV_ALL` | 删除令牌 |
+| `/oi33/tokens/create` | 行政管理员（flag = 3） | 创建 API 令牌（可选 `daily:write`） |
+| `/oi33/tokens/:id/delete` | 行政管理员（flag = 3） | 删除令牌 |
 | `/oi33/oauth/authorize` | `PRIV_USER_PROFILE` | OAuth2 授权页面（用户同意/拒绝） |
 | `/oi33/oauth/token` | 公开（客户端凭据认证） | OAuth2 换取/刷新访问令牌 |
 | `/oi33/oauth/userinfo` | 公开（Bearer 令牌认证） | OAuth2 获取用户信息 |
@@ -597,6 +600,21 @@ hydrooj addon remove frontend-33oj
 - 领地颜色、格子归属和计数变化通过 WebSocket 实时同步；原始 8-bit 底图与领地底图使用定长数值数组和 `ImageData` 批量生成，避免在 1000×1000 地图上创建百万个 JS 对象或逐格 canvas 调用。
 - 「清理未认证猫资产」操作会同时清空未认证用户的大猫贡献：当前贡献直接为大猫减重（不转历史），历史投喂记录删除并扣减对应大猫的历史重量（见「猫粮规则」）。
 
+## 每日任务 / 每日 33 题
+
+- 题面（每日任务、每日题单）由**外部发任务电脑**通过 API Token 布置，OJ 侧只保存、展示和结算猫粮；
+  发布 POST 时必须指定 `domainId`，任务和题单都按域隔离；支持提前布置未来日期；
+  外部程序可以读取 `/oi33/api/daily/context` 拿到孩子的做题统计、近三个月通过题、最近两周活跃和最近作业。
+- 每日任务：每人每天最多 3 题，按当天 04:00–次日 04:00（Asia/Shanghai）内的通过记录计算，
+  完成 1 / 2 / 3 题累计奖励 **150 / 250 / 333** 猫粮；某天没布置就没有任务。
+- 每日 33 题：三章 × 每章最多 11 题；某天没布置就用最近一次（日期 ≤ 今天）的题单，页面会标注「沿用」。
+- 页面：`/oi33/daily`（月历 + 当天任务详情）、`/oi33/daily-33`（训练题单）；两者不设自定义标题，固定显示「每日任务 / 每日 33 题」，题单章节仍保留章节标题。
+- 入口：左侧导航第一个分类（首页 / 题库 / 训练 / 比赛 / 作业那一组）固定显示每日任务 / 每日 33 题；首页侧栏卡片不再放每日入口。
+  已有自定义 `oi33.nav_groups` 的站点运行一次 `/oi33/migrate`（Step 21）补齐；显式空数组 `[]` 的侧栏不会被动。
+- 管理后台：`/oi33/daily/manage` 输入 UID 查看/修改某天任务，`/oi33/daily/import` 粘贴 JSON 批量布置（任务和题单）；入口在 `/oi33/admin` 的「每日任务」卡片。
+- 令牌：行政管理员（flag = 3）在 `/oi33/tokens` 创建时勾选「允许布置每日任务」才会带 `daily:write` scope；
+  默认令牌仍为只读。具体请求/响应见 [docs/features/daily.md](docs/features/daily.md) 与 [API.md](API.md)。
+
 ## 系统设置
 
 首页各模块的**排版**仍在 Hydro 后台「系统设置」→ `hydrooj` → `homepage` 里配置（哪个模块放在哪一列）：
@@ -860,22 +878,22 @@ OI33 内置 Wiki 百科，支持 Markdown 页面 CRUD、多级分类目录和 JS
 
 `/oi33/permissions` 提供按角色（Guest / flag 0~3）列出的功能权限矩阵，包括剪贴板、Wiki、资料编辑、硬币/徽章/签到、管理工具等。
 
-## MCP / Agent API 令牌
+## MCP / Agent / 发任务电脑 API 令牌
 
-为外部 MCP 工具、AI Agent 或自动化脚本提供**只读** Bearer Token 认证，绕过登录访问 33OJ 公开数据。完整端点与错误码见 [API.md](API.md)。
+为外部 MCP 工具、AI Agent、自动化脚本或发任务电脑提供 Bearer Token 认证，绕过登录访问 33OJ。默认只读；创建时勾选「允许布置每日任务」的令牌可额外调用每日任务/每日 33 题布置接口。完整端点与错误码见 [API.md](API.md)。
 
 | 特性 | 说明 |
 |------|------|
 | Token 格式 | `33tok_<base64url>`，创建时仅显示一次；数据库存 SHA-256 hash |
-| 权限模型 | 只读：HTTP 方法限制（仅 `GET`/`HEAD`/`OPTIONS`）+ 路由白名单双重拦截 |
+| 权限模型 | 默认只读：HTTP 方法限制（仅 `GET`/`HEAD`/`OPTIONS`）+ 路由白名单双重拦截；`daily:write` 令牌额外允许两个每日任务 POST 接口 |
 | 域限制 | 可限定允许访问的域（`*` 为全部），未授权域返回 403 |
-| 创建权限 | 仅 `PRIV_ALL` 超级管理员，管理入口 `/oi33/tokens` |
+| 创建/删除权限 | 行政管理员（flag = 3），管理入口 `/oi33/tokens`；勾选「允许布置每日任务」写入 `daily:write` |
 
 使用：请求头 `Authorization: Bearer 33tok_xxx`。令牌经 `handler/create` 钩子最早注入，游客无权限的私有域也能正常访问。
 
-**白名单路由**：Hydro 核心 `/record/*`、`/p`、`/contest/*`、`/homework/*`、`/user/*`、`/ranking`、`/discuss/*`、`/training/*`；OI33 插件 `/oi33/users`、`/oi33/birthday`、`/oi33/badge*`、`/oi33/at-cf-rating`、`/oi33/paste/*`、`/oi33/coin/bill/*`、`/oi33/medals/catalogue`、`/oi33/medals/user/:uid`（仅展示页，`/manage` 不放行）、`/oi33/admin`、`/oi33/requests`、`/oi33/tokens`。**明确禁止**：`/oi33/checkin`（GET 会写入）、`/oi33/badge/manage/*/del`、奖章写操作路由（`/oi33/medals/grant`、`revoke`、`level`、`save`、`delete`、`scan`、`config`），以及所有未列出的路径。白名单精确匹配或前缀匹配，未命中即拒绝。
+**白名单路由**：Hydro 核心 `/record/*`、`/p`、`/contest/*`、`/homework/*`、`/user/*`、`/ranking`、`/discuss/*`、`/training/*`；OI33 插件 `/oi33/users`、`/oi33/birthday`、`/oi33/badge*`、`/oi33/at-cf-rating`、`/oi33/paste/*`、`/oi33/coin/bill/*`、`/oi33/medals/catalogue`、`/oi33/medals/user/:uid`（仅展示页，`/manage` 不放行）、`/oi33/admin`、`/oi33/requests`、`/oi33/tokens`、`/oi33/api/daily/*`（GET；POST 仅 `daily:write` 且限 `task` / `plan`）。**明确禁止**：`/oi33/checkin`（GET 会写入）、`/oi33/badge/manage/*/del`、奖章写操作路由（`/oi33/medals/grant`、`revoke`、`level`、`save`、`delete`、`scan`、`config`），以及所有未列出的路径。白名单精确匹配或前缀匹配，未命中即拒绝。
 
-典型场景：AI Agent 拉取题目/提交/排行做分析、MCP Server 只读凭证、定时报表脚本、第三方只读对接。
+典型场景：AI Agent 拉取题目/提交/排行做分析、MCP Server 只读凭证、定时报表脚本、第三方只读对接，以及外部发任务电脑读取孩子做题情况并布置每日任务/每日 33 题。
 
 ## OAuth2 登录（33OJ 作为身份提供方）
 

@@ -16,6 +16,7 @@ wiki、OAuth 等整合为**单个** Hydro addon：入口 `index.ts` 按功能 `a
 | [docs/features/algorithm.md](docs/features/algorithm.md) | 算法掌握（NOI 大纲、月度自评额度） |
 | [docs/features/ai.md](docs/features/ai.md) | AI 客户端、审核引擎、bio、题解/讨论审核 |
 | [docs/features/community.md](docs/features/community.md) | 喵喵、题解、题目讨论、Wiki、OC 赛制 |
+| [docs/features/daily.md](docs/features/daily.md) | 每日任务（月历/猫粮奖励）与每日 33 题（训练题单） |
 | [docs/features/solution-feature.md](docs/features/solution-feature.md) | 题解三态、每人每题一篇、AI 申请加精 |
 | [docs/features/accounts.md](docs/features/accounts.md) | 身份/主档、OAuth、Token、Paste、评测机监控 |
 | [docs/features/ops.md](docs/features/ops.md) | `/oi33/admin/ops`：健康状态与运维动作 |
@@ -23,13 +24,13 @@ wiki、OAuth 等整合为**单个** Hydro addon：入口 `index.ts` 按功能 `a
 | [docs/hydro-5.1-upgrade.md](docs/hydro-5.1-upgrade.md) | Hydro 5.1.0 升级检查：题面 statements、组队参赛、模板回归清单 |
 | [docs/style-guide.md](docs/style-guide.md) | 前端配色/主题变量、共享 class 与语义色边界 |
 | [docs/frontend-review.md](docs/frontend-review.md) | 前端全量 review：检查结果、修复与遗留项 |
-| [API.md](API.md) | Bearer Token 只读 API（MCP/Agent） |
+| [API.md](API.md) | Bearer Token API（默认只读，可授每日任务布置权限） |
 
 ## 目录
 
 ```
 index.ts              入口：patches + 各功能 apply + 定时任务
-migrate.ts            /oi33/migrate 的 20 步迁移（幂等、可预览）
+migrate.ts            /oi33/migrate 的 21 步迁移（幂等、可预览）
 model/
   index.ts            oi33Model 桶 + Collections 类型（唯一挂 global.Hydro.model）
   types.ts            所有集合的字段类型（纯类型）

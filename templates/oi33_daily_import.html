@@ -1,0 +1,62 @@
+{% set page_name = "oi33_daily_import" %}
+{% extends "layout/basic.html" %}
+{% block content %}
+<style>
+  .oi33-daily-import__json { font-family:monospace; }
+  .oi33-daily-import__error { color:var(--oi33-bad, #c62828); }
+</style>
+<div class="row">
+  <div class="medium-10 columns">
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">每日任务 / 每日 33 题 · 批量 JSON 导入</h1>
+        <div class="section__tools">
+          <a class="rounded button" href="{{ url('oi33_daily_manage') }}">单用户编辑</a>
+          <a class="rounded button" href="{{ url('oi33_admin') }}">返回管理页</a>
+        </div>
+      </div>
+      <div class="section__body">
+        <p>粘贴 JSON 数组；每条必须指定 <code>domainId</code>，可同时布置 <code>task</code>（每日任务）和 <code>plan</code>（每日 33 题）。<code>task: null</code> / <code>plan: null</code> 表示清空。日期不写默认今天（04:00 分界）。</p>
+        <form method="post" action="{{ url('oi33_daily_import') }}">
+          <input type="hidden" name="csrfToken" value="{{ handler.csrfToken }}">
+          <label>JSON
+            <textarea class="textbox oi33-daily-import__json" name="jsonText" rows="22" required>{{ jsonText or '[{"uid":7,"domainId":"system","date":"2026-11-30","task":{"problems":["P1000","P1001","P1002"]},"plan":{"sections":[{"title":"基础","problems":["P1000","P1001","P1002"]}]}}]' }}</textarea>
+          </label>
+          <button class="primary rounded button" type="submit">开始布置</button>
+        </form>
+      </div>
+    </div>
+
+    {% if errors %}
+    <div class="section">
+      <div class="section__header"><h2 class="section__title">未执行：发现错误</h2></div>
+      <div class="section__body">
+        <p class="oi33-daily-import__error">以下条目有问题，本次没有写入任何数据，请修正后重试：</p>
+        <ul>{% for e in errors %}<li class="oi33-daily-import__error">{{ e }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if results %}
+    <div class="section">
+      <div class="section__header"><h2 class="section__title">执行结果</h2></div>
+      <div class="section__body no-padding">
+        <table class="data-table">
+          <thead><tr><th>UID</th><th>用户名</th><th>域</th><th>日期</th><th>任务题数</th><th>题单题数</th><th>状态</th></tr></thead>
+          <tbody>
+          {% for row in results %}
+            <tr>
+              <td>{{ row.uid }}</td><td>{{ row.uname }}</td><td>{{ row.domainId }}</td><td>{{ row.date }}</td>
+              <td>{% if row.taskCount is not null %}{{ row.taskCount }}{% else %}—{% endif %}</td>
+              <td>{% if row.planCount is not null %}{{ row.planCount }}{% else %}—{% endif %}</td>
+              <td>{% if row.ok %}<span class="oi33-ok">成功</span>{% else %}<span class="oi33-bad">{{ row.error }}</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

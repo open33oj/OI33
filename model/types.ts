@@ -404,6 +404,8 @@ export interface Oi33WikiCategoryDoc {
     order: number;
 }
 
+export type Oi33TokenScope = 'read' | 'daily:write';
+
 export interface Oi33Token {
     _id: string;
     tokenHash: string;
@@ -411,10 +413,62 @@ export interface Oi33Token {
     uid: number;
     name: string;
     domains: string[];
+    /** Missing on legacy tokens, which are read-only. */
+    scopes?: Oi33TokenScope[];
     createdAt: Date;
     lastUsedAt: Date;
     expiresAt?: Date;
     isActive: boolean;
+}
+
+// --- Daily task / daily 33 problems ---
+
+export interface Oi33DailyProblem {
+    docId: number;
+    pid: string;
+    title: string;
+    difficulty?: number;
+    note?: string;
+}
+
+export interface Oi33DailyTask {
+    _id: ObjectId;
+    uid: number;
+    date: string; // YYYY-MM-DD in Asia/Shanghai
+    domainId: string;
+    title?: string;
+    note?: string;
+    problems: Oi33DailyProblem[];
+    source: 'api' | 'admin' | 'import';
+    createdBy: number;
+    createdAt: Date;
+    updatedAt: Date;
+    // Progress/reward state is maintained by the judge hook and by page views.
+    solvedPids?: number[];
+    solvedCount?: number;
+    rewardTier?: number; // 0..3, cumulative
+    rewardAmount?: number;
+    rewardAt?: Date;
+    rewardError?: string;
+}
+
+export interface Oi33DailyPlanSection {
+    title: string;
+    problems: Oi33DailyProblem[];
+}
+
+export interface Oi33DailyPlan {
+    _id: ObjectId;
+    uid: number;
+    date: string;
+    domainId: string;
+    title?: string;
+    note?: string;
+    sections: Oi33DailyPlanSection[];
+    source: 'api' | 'admin' | 'import';
+    createdBy: number;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 export type Oi33OAuthScope = 'profile';
@@ -543,6 +597,9 @@ export interface Oi33Log {
     feedRefundBatchAt?: Date;
     feedRefundFeeds?: number;
     feedRefundBackfill?: boolean;
+    // Daily-task cat-food ledger rows keep the task date and the tier just paid.
+    dailyTaskDate?: string;
+    dailyTaskTier?: number;
 }
 
 // --- Medals ---

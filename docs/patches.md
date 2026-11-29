@@ -41,7 +41,7 @@ patches/ 清单
 - `partials/training_detail.html`
 - `problem_detail.html`
 - `problem_edit.html`
-- `ranking.html`
+- `ranking.html`（OI33 资产排名；`handler/after/DomainRank` 在核心 OJ 排名查询后替换渲染数据）
 - `record_main.html`
 - `training_detail.html`
 - `training_main.html`

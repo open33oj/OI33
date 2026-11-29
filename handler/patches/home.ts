@@ -43,6 +43,12 @@ async function loadHomeConfig(handler: any): Promise<any | null> {
 // card by the HomeHandler.get patch below), the "latest discussions" widget
 // (problem discussions excluded) and the trimmed contest payload.
 export function applyHomePatches() {
+    // HMR reloads this addon while the core HomeHandler class stays cached.
+    // Without this guard every reload wraps get() once more and the homepage
+    // ends up with several stacked oi33_side cards.
+    const proto: any = HomeHandler.prototype;
+    if (proto.__oi33HomePatched) return;
+
     // (c) HomeHandler.prototype.getCheckin — inject checkin data into homepage
     (HomeHandler.prototype as any).getCheckin = async function (domainId: string, payload: any) {
         const config = await loadHomeConfig(this);
@@ -175,7 +181,9 @@ export function applyHomePatches() {
         const countdown = merged.countdown ?? await this.getCountdown(domainId, {});
         // Server-rendered fallback for the card's clock line; the frontend script
         // immediately replaces it with the browser's own local time and ticks it.
-        const payload = { checkin, countdown, market, nowText: moment().format('YYYY-MM-DD HH:mm:ss') };
+        const payload = {
+            checkin, countdown, market, nowText: moment().format('YYYY-MM-DD HH:mm:ss'),
+        };
         targetColumn.sections.splice(targetIndex, 0, ['oi33_side', payload]);
         return result;
     };
@@ -212,4 +220,5 @@ export function applyHomePatches() {
         const res: any = await origGetContest.call(this, domainId, limit);
         return Array.isArray(res) ? [res[0]] : res;
     };
+    proto.__oi33HomePatched = true;
 }

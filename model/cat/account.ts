@@ -211,7 +211,7 @@ export async function grantCatFood(
     amount: number,
     reason: string,
     action: 'grant' | 'deduct' | 'bulk_grant' = 'grant',
-    meta: { batchId?: ObjectId; batchIndex?: number } = {},
+    meta: { batchId?: ObjectId; batchIndex?: number; dailyTaskDate?: string; dailyTaskTier?: number } = {},
 ) {
     if (!Number.isSafeInteger(amount) || amount === 0) throw new Error('猫粮调整数量必须是非零整数。');
     if (!reason.trim() || reason.trim().length > 100) throw new Error('调整原因不能为空且不能超过 100 字。');

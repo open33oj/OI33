@@ -162,6 +162,14 @@
           </div>
 
           <div class="oi33-admin-card">
+            <h3 class="oi33-admin-card__title">每日任务</h3>
+            <ul class="oi33-admin-card__list">
+              {{ adminLink(url('oi33_daily_manage'), '每日任务管理', '输入 UID 查看/修改某天任务') }}
+              {{ adminLink(url('oi33_daily_import'), '每日任务批量导入', '粘贴 JSON 布置任务与 33 题') }}
+            </ul>
+          </div>
+
+          <div class="oi33-admin-card">
             <h3 class="oi33-admin-card__title">教学与算法</h3>
             <ul class="oi33-admin-card__list">
               {{ adminLink(url('oi33_algorithm_manage'), '算法项目管理', '大纲导入、项目增删改') }}
@@ -198,7 +206,7 @@
               {{ adminLink(url('oi33_admin_ops'), '运维与健康', '启动状态、定时任务与修复动作') }}
               {{ adminLink(url('oi33_migrate'), '数据迁移', '从旧插件导入（幂等）') }}
               {{ adminLink(url('oi33_oauth_clients'), 'OAuth 应用', '第三方登录接入') }}
-              {% if canPrivAll %}{{ adminLink(url('oi33_tokens'), 'API Token', '只读 Bearer Token') }}{% endif %}
+              {% if adminFlag >= 3 %}{{ adminLink(url('oi33_tokens'), 'API Token', '只读 / 可布置每日任务') }}{% endif %}
               {{ adminLink(url('oi33_at_cf_rating'), 'AT / CF Rating 排名', '外部 rating 榜') }}
             </ul>
           </div>

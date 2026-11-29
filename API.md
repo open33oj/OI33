@@ -2,7 +2,10 @@
 
 本文档供 MCP Server 开发者、AI Agent 集成者参考，说明如何通过 **Bearer Token** 程序化访问 33OJ 的全部数据。
 
-> **只读保证**：Token 认证的用户只能执行 `GET` / `HEAD` / `OPTIONS` 请求。任何 `POST` / `PUT` / `DELETE` / `PATCH` 请求均会在 `handler/create` 阶段被拦截，抛出 `Read-only token cannot perform write operations` 错误。Token 不会、也无法修改任何数据。
+> **默认只读**：令牌默认只能执行 `GET` / `HEAD` / `OPTIONS`。只有创建时勾选「允许布置每日任务」
+> （scope `daily:write`）的令牌，才可以额外 `POST` `/oi33/api/daily/task` 与
+> `/oi33/api/daily/plan`；其余 `POST` / `PUT` / `DELETE` / `PATCH` 仍会在 `handler/create`
+> 阶段被拦截，抛出 `Read-only token cannot perform write operations`。
 
 ---
 
@@ -260,21 +263,63 @@ curl -H "Authorization: Bearer 33tok_xxx" \
 
 ---
 
+### 2.11 每日任务 / 每日 33 题
+
+> 需要 `daily:write` scope（创建令牌时勾选「允许布置每日任务」，且令牌所属用户需为 OI33 管理员 flag ≥ 2）。普通只读令牌只能调用
+> `GET assignments` / `GET context`。完整说明见 [docs/features/daily.md](docs/features/daily.md)。
+
+| 端点 | 方法 | 说明 |
+|------|------|------|
+| `/oi33/api/daily/assignments` | `GET` | 读取某天任务与生效题单（含 fallback 标记） |
+| `/oi33/api/daily/context` | `GET` | AI 聚合上下文：做题统计、近三个月通过题、最近作业、当前任务/题单 |
+| `/oi33/api/daily/task` | `POST` | 布置 / 覆盖 / 清空每日任务（最多 3 题） |
+| `/oi33/api/daily/plan` | `POST` | 布置 / 覆盖 / 清空每日 33 题（最多 3 章 × 11 题） |
+
+查询参数：`uid`（或 `uname`）、`date`（`YYYY-MM-DD`，默认 Asia/Shanghai 逻辑日今天）、`domainId`（GET 可选，默认当前请求域；POST 必填）。
+
+```bash
+# 布置每日任务（domainId 必填）
+curl -X POST "https://oj-domain/oi33/api/daily/task" \
+  -H "Authorization: Bearer 33tok_xxx" -H "Content-Type: application/json" \
+  -d '{"uid":7,"domainId":"system","date":"2026-11-29","problems":["P1000",1001,{"pid":"D0711","note":"注意边界"}]}'
+
+# 布置每日 33 题（domainId 必填；扁平数组会自动按 11/11/11 切三章）
+curl -X POST "https://oj-domain/oi33/api/daily/plan" \
+  -H "Authorization: Bearer 33tok_xxx" -H "Content-Type: application/json" \
+  -d '{"uid":7,"domainId":"system","date":"2026-11-29","problems":["P1000","P1001","P1002"]}'
+
+# 读取任务/题单 + AI 上下文
+curl -H "Authorization: Bearer 33tok_xxx" \
+  "https://oj-domain/oi33/api/daily/assignments?uid=7&date=2026-11-29"
+curl -H "Authorization: Bearer 33tok_xxx" \
+  "https://oj-domain/oi33/api/daily/context?uid=7&date=2026-11-29"
+```
+
+- **POST 必须指定 `domainId`**（目标域）；GET 不传时默认当前请求域。
+- `date` 可提前布置未来日期；不传默认今天。清空任务/题单传 `problems: []` / `sections: []` 或 `clear: true`。
+- 已完成奖励的日期默认拒绝覆盖；确需修正传 `"force": true`（不会回滚已发猫粮）。
+- 每日任务按当天 **04:00–次日 04:00**（Asia/Shanghai）内的通过记录计算，完成 1 / 2 / 3 题累计发
+  150 / 250 / 333 猫粮（分档、幂等）。每日 33 题不发奖励、不记完成历史；当天没布置时自动沿用
+  最近一次（日期 ≤ 当天）的题单，`assignments.plan.fallback` 为 `true`。
+- 返回均为 JSON；失败时形如 `{"ok":false,"error":"..."}`，HTTP 400/403。
+- OI33 管理员也可以不用 API，直接在后台 `/oi33/daily/import` 粘贴同结构的 JSON 数组批量布置，或在 `/oi33/daily/manage` 输入 UID 手工修改某天任务。
+
 ## 三、Token 管理 API
 
 Token 本身的路由也需要认证：
 
 | 端点 | 方法 | 说明 | 权限 |
 |------|------|------|------|
-| `/oi33/tokens` | `GET` | 查看令牌列表 | 登录用户（管理员看全部） |
-| `/oi33/tokens/create` | `POST` | 创建新令牌 | `PRIV_ALL` |
-| `/oi33/tokens/:id/delete` | `POST` | 删除令牌 | `PRIV_ALL` |
+| `/oi33/tokens` | `GET` | 查看令牌列表 | 登录用户（OI33 管理员看全部） |
+| `/oi33/tokens/create` | `POST` | 创建新令牌（可勾选 `daily:write`） | 行政管理员（flag = 3） |
+| `/oi33/tokens/:id/delete` | `POST` | 删除令牌 | 行政管理员（flag = 3） |
 
-> Token 管理页面是 HTML 表单，不适合直接 API 调用。建议在浏览器中访问 `/oi33/tokens` 进行创建。
+> Token 管理页面是 HTML 表单，不适合直接 API 调用。建议在浏览器中访问 `/oi33/tokens` 进行创建；
+> 创建/删除令牌要求 **行政管理员（flag = 3）**；勾选「允许布置每日任务」会写入 `scopes: ["read","daily:write"]`（令牌所属用户仍需 OI33 flag ≥ 2），不勾选则只有 `read`。
 
 ---
 
-## 四、只读保证详解
+## 四、默认只读与每日任务写入白名单
 
 ### 4.1 双重拦截机制
 
@@ -292,8 +337,10 @@ init → handler/create → [TOKEN CHECK: 注入 token 用户 + 方法/白名单
 
 ```typescript
 const READONLY_METHODS = new Set(['get', 'head', 'options']);
+const DAILY_WRITE_ROUTES = /^\/oi33\/api\/daily\/(task|plan)(\/|$)/;
 
-if (!READONLY_METHODS.has(h.request.method)) {
+const canWriteDaily = scopes.includes('daily:write') && DAILY_WRITE_ROUTES.test(h.request.path);
+if (!READONLY_METHODS.has(h.request.method) && !canWriteDaily) {
     throw new Error('Read-only token cannot perform write operations');
 }
 ```
@@ -331,6 +378,7 @@ const READONLY_ROUTE_PATTERNS = [
     /^\/oi33\/admin(\/|$)/,
     /^\/oi33\/requests(\/|$)/,
     /^\/oi33\/tokens(\/|$)/,
+    /^\/oi33\/api\/daily(\/|$)/,
 ];
 
 if (!READONLY_ROUTE_PATTERNS.some((re) => re.test(h.request.path))) {
@@ -363,6 +411,7 @@ if (!READONLY_ROUTE_PATTERNS.some((re) => re.test(h.request.path))) {
 | `/oi33/algorithm/user/:uid` | ✅ 允许 | 某用户的算法掌握面板（仅本人或 flag≥2 老师的令牌可见；`/:uid/edit` 评定页不在白名单） |
 | `/oi33/admin`, `/oi33/requests` | ✅ 允许 | 管理/审批页（仍需对应页面权限） |
 | `/oi33/tokens` | ✅ 允许 | Token 列表 |
+| `/oi33/api/daily/*` | ✅ 允许 | GET 所有令牌可读；POST 仅 `daily:write` 且仅限 `/task`、`/plan` |
 | `/oi33/checkin` | ❌ 禁止 | POST 会写入签到记录 |
 | `/oi33/badge/manage/*/del` | ❌ 禁止 | GET 内部会删除徽章 |
 | `/oi33/medals/grant`、`/oi33/medals/revoke`、`/oi33/medals/level`、`/oi33/medals/save`、`/oi33/medals/:id/delete`、`/oi33/medals/scan`、`/oi33/medals/config` | ❌ 禁止 | 奖章写操作路由（非白名单，且 POST 会被方法拦截） |
@@ -380,7 +429,8 @@ if (!READONLY_ROUTE_PATTERNS.some((re) => re.test(h.request.path))) {
 | `200 OK` + HTML | 请求成功，但返回了 HTML 页面（未加 `?noTemplate=1`） |
 | `404` / `NotFoundError` | 路径不是有效路由（如把题目列表误写成 `/problem`，正确为 `/p`）。能收到 404 说明 Token 验证和白名单均已通过 |
 | `500` / `Error: Invalid or expired token` | Token 无效、过期或域名不匹配 |
-| `500` / `Error: Read-only token cannot perform write operations` | 尝试用 Token 执行 POST/PUT/DELETE/PATCH |
+| `500` / `Error: Read-only token cannot perform write operations` | 用无 `daily:write` 的 Token 执行 POST/PUT/DELETE/PATCH |
+| `400` / `{"ok":false,"error":"..."}` | 每日任务接口参数错误（日期、题号、数量、已发奖励的日期被覆盖等） |
 | `500` / `Error: This route is not available via token` | 请求的 URL 不在 Token 白名单中 |
 | `500` / `Serialize failure` | JSON 序列化失败（通常数据量过大） |
 

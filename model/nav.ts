@@ -157,3 +157,70 @@ export function buildNavGroups(
     }
     return result;
 }
+
+const DAILY_NAV_ITEMS = [
+    {
+        label: '每日任务', href: '/oi33/daily', icon: 'calendar', prefix: 'oi33_daily', exact: true, login: true,
+    },
+    {
+        label: '每日 33 题', href: '/oi33/daily-33', icon: 'ordered_list', prefix: 'oi33_daily_33', exact: true, login: true,
+    },
+];
+
+/**
+ * One-time migration helper for an explicitly configured sidebar: daily
+ * entries belong in the FIRST group, not a separate "常用功能" group. Existing
+ * entries are moved out of any other group, empty groups are dropped, and
+ * missing entries are inserted before the records link in the first group.
+ * Fresh installs already get this from DEFAULT_NAV_GROUPS; an explicit empty
+ * `[]` (admin disabled the rail) is left untouched.
+ */
+export async function ensureDailyNavEntries(): Promise<boolean> {
+    const raw = SystemModel.get('oi33.nav_groups') as string | undefined;
+    if (raw == null || !String(raw).trim()) return false;
+    let parsed: any;
+    try {
+        parsed = yaml.load(String(raw), { json: true });
+    } catch {
+        return false;
+    }
+    let groups = Array.isArray(parsed) ? parsed : parsed?.groups;
+    if (!Array.isArray(groups) || !groups.length) return false;
+
+    let changed = false;
+    const dailyHrefs = new Set(DAILY_NAV_ITEMS.map((item) => item.href));
+    // Daily items belong to the first group only; strip stray copies from the
+    // other groups so an old separate "常用功能" group disappears.
+    const first = groups[0];
+    first.items = Array.isArray(first.items) ? first.items : [];
+    for (const group of groups.slice(1)) {
+        if (!Array.isArray(group?.items)) continue;
+        const kept = group.items.filter((item: any) => !dailyHrefs.has(item?.href));
+        if (kept.length !== group.items.length) {
+            group.items = kept;
+            changed = true;
+        }
+    }
+    const beforeLength = groups.length;
+    groups = groups.filter((group: any, index: number) => index === 0
+        || (Array.isArray(group?.items) && group.items.length > 0));
+    if (groups.length !== beforeLength) changed = true;
+
+    const present = new Map(first.items.map((item: any) => [item?.href, item]));
+    const missing = DAILY_NAV_ITEMS.filter((item) => !present.has(item.href));
+    if (missing.length) {
+        const recordIndex = first.items.findIndex((item: any) => item?.node === 'record_main');
+        first.items.splice(recordIndex >= 0 ? recordIndex : first.items.length, 0, ...missing);
+        changed = true;
+    }
+    for (const item of DAILY_NAV_ITEMS) {
+        const existing: any = present.get(item.href);
+        if (existing && existing.icon !== item.icon) {
+            existing.icon = item.icon;
+            changed = true;
+        }
+    }
+    if (!changed) return false;
+    await SystemModel.set('oi33.nav_groups', yaml.dump(groups, { noRefs: true, lineWidth: -1 }));
+    return true;
+}

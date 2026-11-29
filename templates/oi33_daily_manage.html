@@ -1,0 +1,131 @@
+{% set page_name = "oi33_daily_manage" %}
+{% extends "layout/basic.html" %}
+{% block content %}
+<style>
+  .oi33-daily-manage__user { display:flex; gap:.75rem; align-items:baseline; flex-wrap:wrap; }
+  .oi33-daily-manage__meta { color:var(--oi33-card-muted, var(--oi33-muted)); font-size:.9em; }
+  .oi33-daily-manage__task { padding:.6rem 0; border-bottom:1px solid var(--oi33-card-border, var(--oi33-border)); }
+  .oi33-daily-manage__task:last-child { border-bottom:0; }
+  .oi33-daily-manage__plan { margin:0; padding-left:1.2rem; }
+  .oi33-daily-manage__plan li { margin:.2rem 0; }
+</style>
+<div class="row">
+  <div class="medium-4 columns">
+    <div class="section side">
+      <div class="section__header"><h1 class="section__title">选择用户</h1></div>
+      <div class="section__body">
+        <form method="get" action="{{ url('oi33_daily_manage') }}">
+          <label>UID 或用户名
+            <input class="textbox" name="uid" value="{{ uidText }}" placeholder="例如 7 或用户名">
+          </label>
+          <label>域
+            <input class="textbox" name="domain" value="{{ domainText }}" placeholder="system">
+          </label>
+          <label>日期
+            <input class="textbox" type="date" name="date" value="{{ date }}">
+          </label>
+          <button class="primary rounded button" type="submit">查看</button>
+          <a class="rounded button" href="{{ url('oi33_daily_import') }}">批量 JSON 导入</a>
+        </form>
+      </div>
+    </div>
+    {% if notification %}<div class="section side"><div class="section__body"><p class="oi33-ok">{{ notification }}</p></div></div>{% endif %}
+    {% if error %}<div class="section side"><div class="section__body"><p class="oi33-bad">{{ error }}</p></div></div>{% endif %}
+  </div>
+
+  <div class="medium-8 columns">
+    {% if udoc %}
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">每日任务 · {{ udoc.uname }}</h1>
+        <div class="section__tools">
+          <a class="button" href="/d/{{ targetDomain }}/oi33/daily?uid={{ uid }}&date={{ date }}">查看日历</a>
+          <a class="button" href="/d/{{ targetDomain }}/oi33/daily-33?uid={{ uid }}&date={{ date }}">查看 33 题</a>
+        </div>
+      </div>
+      <div class="section__body">
+        <div class="oi33-daily-manage__user">
+          <strong>UID {{ uid }}</strong>
+          <span class="oi33-daily-manage__meta">{{ udoc.uname }}</span>
+          <span class="oi33-daily-manage__meta">域 {{ targetDomain }}</span>
+          <span class="oi33-daily-manage__meta">日期 {{ date }}</span>
+          <span class="oi33-daily-manage__meta">OI33 身份 {{ udoc.realname_flag or 0 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section__header"><h2 class="section__title">当前任务</h2></div>
+      <div class="section__body">
+        {% if task %}
+          {% if task.note %}<p class="oi33-hint">{{ task.note }}</p>{% endif %}
+          {% for p in task.problems %}
+          <div class="oi33-daily-manage__task">
+            <span class="oi33-daily-manage__meta">{{ loop.index }}.</span>
+            <a href="/d/{{ targetDomain }}/p/{{ p.pid }}">{{ p.title }}</a>
+            <span class="oi33-daily-manage__meta">{{ p.pid }}</span>
+          </div>
+          {% endfor %}
+          <p class="oi33-hint">
+            完成 {{ task.solvedCount or 0 }}/{{ task.problems.length }}；
+            奖励档位 {{ task.rewardTier or 0 }}/{{ task.problems.length }}；
+            已发放 {{ task.rewardAmount or 0 }}g
+            {% if isRewarded %}（已发奖励，修改需要勾选「强制修改」）{% endif %}
+          </p>
+          {% if task.rewardError %}<p class="oi33-warn">{{ task.rewardError }}</p>{% endif %}
+        {% else %}
+          <p class="oi33-muted">该日没有每日任务。</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section__header"><h2 class="section__title">修改任务</h2></div>
+      <div class="section__body">
+        <form method="post" action="{{ url('oi33_daily_manage') }}">
+          <input type="hidden" name="csrfToken" value="{{ handler.csrfToken }}">
+          <input type="hidden" name="uid" value="{{ uid }}">
+          <input type="hidden" name="domain" value="{{ targetDomain }}">
+          <input type="hidden" name="date" value="{{ date }}">
+          <label>说明（可选）
+            <input class="textbox" name="note" value="{{ task.note if task else '' }}" maxlength="500">
+          </label>
+          <label>题目（每行一个 pid 或 docId，最多 3 题）
+            <textarea class="textbox" name="problems" rows="5" style="font-family:monospace;" placeholder="P1000&#10;P1001&#10;P1002">{{ taskProblemsText }}</textarea>
+          </label>
+          {% if isRewarded %}
+          <label class="checkbox">
+            <input type="checkbox" name="force" value="on" class="checkbox">
+            强制修改（该日奖励已发放；已发猫粮不会回滚，但任务进度会重新计算）
+          </label>
+          {% endif %}
+          <button class="primary rounded button" type="submit" name="mode" value="save">保存任务</button>
+          <button class="rounded button" type="submit" name="mode" value="clear" onclick="return confirm('确定清空该日任务？')">清空任务</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section__header"><h2 class="section__title">每日 33 题</h2></div>
+      <div class="section__body">
+        {% if plan %}
+          {% for section in planSections %}
+          <div class="oi33-daily-manage__meta" style="margin-top:.4rem;">{{ section.title }}</div>
+          <ol class="oi33-daily-manage__plan">
+            {% for p in section.problems %}
+            <li><a href="/d/{{ targetDomain }}/p/{{ p.pid }}">{{ p.title }}</a> <span class="oi33-daily-manage__meta">{{ p.pid }}</span></li>
+            {% endfor %}
+          </ol>
+          {% endfor %}
+          <p class="oi33-hint">题单请到「批量 JSON 导入」修改（此页只编辑每日任务）。</p>
+        {% else %}
+          <p class="oi33-muted">该日没有每日 33 题。</p>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="section"><div class="section__body"><p class="oi33-muted">输入 UID 或用户名后查看并修改该用户的每日任务。</p></div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
