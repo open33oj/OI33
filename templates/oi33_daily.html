@@ -21,6 +21,8 @@
   }
   .oi33-daily-cal__day:hover { border-color:var(--oi33-accent); background:var(--oi33-card-hover, var(--oi33-hover)); text-decoration:none; }
   .oi33-daily-cal__day.is-outside { opacity:.38; }
+  .oi33-daily-cal__day.is-future { opacity:.45; cursor:default; }
+  .oi33-daily-cal__day.is-future:hover { border-color:var(--oi33-card-border, var(--oi33-border)); background:var(--oi33-card-bg, transparent); }
   .oi33-daily-cal__day.is-today { border-color:var(--oi33-accent); }
   .oi33-daily-cal__day.is-selected { box-shadow:0 0 0 2px var(--oi33-accent-weak, rgba(85,182,226,.25)); border-color:var(--oi33-accent); }
   .oi33-daily-cal__day.is-complete { background:color-mix(in srgb, var(--oi33-ok, #2e7d32) 10%, transparent); }
@@ -57,7 +59,9 @@
         <h1 class="section__title">每日任务{% if not isSelf %} · UID {{ targetUid }}{% endif %}</h1>
         <div class="section__tools">
           <a class="button" href="{{ url('oi33_daily', query={month: prevMonth}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">‹ 上个月</a>
+          {% if canGoNextMonth %}
           <a class="button" href="{{ url('oi33_daily', query={month: nextMonth}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">下个月 ›</a>
+          {% endif %}
         </div>
       </div>
       <div class="section__body">
@@ -71,6 +75,9 @@
             <span>奖励合计 {{ catFood.amount(summary.rewarded) }}</span>
           </div>
         </div>
+        {% if futureLocked %}
+        <p class="oi33-hint">未来日期的任务在当天 04:00 后才公开，提前布置的内容不会提前显示。</p>
+        {% endif %}
         <div class="oi33-daily-cal">
           <div class="oi33-daily-cal__dow">
             <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
@@ -79,8 +86,9 @@
             {% for week in weeks %}
               {% for cell in week %}
               {% set day = days[cell.date] %}
-              <a class="oi33-daily-cal__day{% if not cell.inMonth %} is-outside{% endif %}{% if cell.date == today %} is-today{% endif %}{% if cell.date == selectedDate %} is-selected{% endif %}{% if day and day.task.problems.length and day.rewardTier >= day.task.problems.length %} is-complete{% endif %}"
-                 href="{{ url('oi33_daily', query={month: month, date: cell.date}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">
+              {% set futureCell = not adminView and cell.date > today %}
+              <a class="oi33-daily-cal__day{% if not cell.inMonth %} is-outside{% endif %}{% if cell.date == today %} is-today{% endif %}{% if cell.date == selectedDate %} is-selected{% endif %}{% if day and day.task.problems.length and day.rewardTier >= day.task.problems.length %} is-complete{% endif %}{% if futureCell %} is-future{% endif %}"
+                 {% if futureCell %}title="当天 04:00 后开放"{% else %}href="{{ url('oi33_daily', query={month: month, date: cell.date}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}"{% endif %}>
                 <span class="oi33-daily-cal__num">{{ cell.day }}</span>
                 {% if cell.date == today %}<span class="oi33-daily-cal__today">今天</span>{% endif %}
                 {% if day and day.task %}
@@ -154,6 +162,7 @@
       <div class="section__body typo">
         <p>每日任务最多 3 道题，按当天 04:00–次日 04:00（Asia/Shanghai）内的通过记录计算。</p>
         <p>完成 1 / 2 / 3 题分别累计获得 <strong>150 / 250 / 333</strong> 猫粮（分档发放，不会重复）。</p>
+        <p>任务在当天 04:00 后才公开；提前布置的内容不会提前显示。</p>
         <p class="oi33-hint">当天没有布置就没有任务；未认证用户暂不发放猫粮。</p>
       </div>
     </div>

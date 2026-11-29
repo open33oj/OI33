@@ -50,6 +50,9 @@
           {% endif %}
         </div>
       </div>
+      {% if futureLocked %}
+      <div class="section__body"><p class="oi33-hint" style="margin:0;">未来日期的题单在当天 04:00 后才公开，提前布置的内容不会提前显示。</p></div>
+      {% endif %}
       {% if view and view.plan.note %}
       <div class="section__body"><p class="oi33-hint" style="margin:0;">{{ view.plan.note }}</p></div>
       {% endif %}

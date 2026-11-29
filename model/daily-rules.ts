@@ -61,6 +61,15 @@ export function shanghaiMonth(now = Date.now()): string {
     return shanghaiToday(now).slice(0, 7);
 }
 
+/**
+ * Whether a logical date may be shown to a non-admin viewer: today or earlier.
+ * Assignments for future dates stay hidden until 04:00 of their own day, so
+ * students cannot read (and pre-solve) tomorrow's tasks in advance.
+ */
+export function isDailyDateOpen(date: string, today = shanghaiToday()): boolean {
+    return date <= today;
+}
+
 /** UTC epoch milliseconds of 04:00 Asia/Shanghai on `date`. */
 export function dayStartMs(date: string): number {
     const match = DATE_RE.exec(date);

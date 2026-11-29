@@ -3,9 +3,9 @@ import {
 } from 'hydrooj';
 import { oi33Model } from '../model';
 import {
-    isValidDateString, shanghaiToday,
+    isDailyDateOpen, isValidDateString, shanghaiToday,
 } from '../model/daily-rules';
-import { checkOi33Admin } from './utils';
+import { checkOi33Admin, checkUserFlag } from './utils';
 
 function httpError(status: number, message: string) {
     const error: any = new Error(message);
@@ -29,6 +29,17 @@ async function assertCanWrite(handler: any) {
 async function assertCanReadTarget(handler: any, target: number) {
     if (target === Number(handler.user?._id)) return;
     await checkOi33Admin(handler.user?._id);
+}
+
+/**
+ * Reading a future date would reveal tomorrow's problems, so it needs an OI33
+ * admin. The dispatch computer always uses an admin token, so it is unaffected.
+ */
+async function assertCanReadDate(handler: any, date: string) {
+    if (isDailyDateOpen(date)) return;
+    if ((await checkUserFlag(Number(handler.user?._id))) < 2) {
+        throw httpError(403, '未来日期的每日任务/每日 33 题尚未开放');
+    }
 }
 
 function parseDate(value: unknown): string {
@@ -196,6 +207,7 @@ class DailyAssignmentsApiHandler extends Handler {
             const uid = await resolveUid(this, domainId, query.uid, query.uname);
             const date = parseDate(query.date);
             await assertCanReadTarget(this, uid);
+            await assertCanReadDate(this, date);
             return { ok: true, ...(await oi33Model.getDailyAssignments(domainId, uid, date)) };
         });
     }
@@ -210,6 +222,7 @@ class DailyContextApiHandler extends Handler {
             const uid = await resolveUid(this, domainId, query.uid, query.uname);
             const date = parseDate(query.date);
             await assertCanReadTarget(this, uid);
+            await assertCanReadDate(this, date);
             return { ok: true, ...(await oi33Model.getDailyContext(domainId, uid, date)) };
         });
     }

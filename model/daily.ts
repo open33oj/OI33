@@ -367,13 +367,21 @@ export interface DailyMonthDay {
     paidAmount: number;
 }
 
-/** Month view: one query for tasks + one for accepted records. */
-export async function getDailyMonthView(domainId: string, uid: number, month: string): Promise<{
+/**
+ * Month view: one query for tasks + one for accepted records.
+ * `visibleUntil` hides later tasks from the caller (non-admin viewers must not
+ * see future assignments, otherwise they can pre-solve them).
+ */
+export async function getDailyMonthView(
+    domainId: string, uid: number, month: string, options: { visibleUntil?: string } = {},
+): Promise<{
     weeks: ReturnType<typeof buildMonthGrid>;
     days: Record<string, DailyMonthDay>;
 }> {
     const weeks = buildMonthGrid(month);
-    const tasks = await getDailyTasksInMonth(domainId, uid, month);
+    const { visibleUntil } = options;
+    const tasks = (await getDailyTasksInMonth(domainId, uid, month))
+        .filter((task) => !visibleUntil || task.date <= visibleUntil);
     const days: Record<string, DailyMonthDay> = {};
     if (!tasks.length) return { weeks, days };
     const start = dayStartMs(monthStart(month));

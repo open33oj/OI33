@@ -267,6 +267,9 @@ curl -H "Authorization: Bearer 33tok_xxx" \
 
 > 需要 `daily:write` scope（创建令牌时勾选「允许布置每日任务」，且令牌所属用户需为 OI33 管理员 flag ≥ 2）。普通只读令牌只能调用
 > `GET assignments` / `GET context`。完整说明见 [docs/features/daily.md](docs/features/daily.md)。
+>
+> 读取**未来日期**（`date` 晚于逻辑今天）要求令牌所属用户为 OI33 管理员（flag ≥ 2），否则返回 403；
+> 普通用户只能读取当天及以前，防止提前看到题目。发任务电脑的管理员令牌不受影响。
 
 | 端点 | 方法 | 说明 |
 |------|------|------|
@@ -276,6 +279,7 @@ curl -H "Authorization: Bearer 33tok_xxx" \
 | `/oi33/api/daily/plan` | `POST` | 布置 / 覆盖 / 清空每日 33 题（最多 3 章 × 11 题） |
 
 查询参数：`uid`（或 `uname`）、`date`（`YYYY-MM-DD`，默认 Asia/Shanghai 逻辑日今天）、`domainId`（GET 可选，默认当前请求域；POST 必填）。
+`date` 晚于今天时，GET 仅允许 OI33 管理员（flag ≥ 2）；普通用户会收到 `403 未来日期的每日任务/每日 33 题尚未开放`。
 
 ```bash
 # 布置每日任务（domainId 必填）

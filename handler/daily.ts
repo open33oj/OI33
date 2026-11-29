@@ -3,9 +3,10 @@ import {
 } from 'hydrooj';
 import { oi33Model } from '../model';
 import {
-    isValidDateString, isValidMonthString, monthStart, shanghaiDate, shiftMonth, shanghaiMonth, shanghaiToday,
+    isDailyDateOpen, isValidDateString, isValidMonthString, monthStart, shanghaiDate, shiftMonth,
+    shanghaiToday,
 } from '../model/daily-rules';
-import { checkOi33Admin } from './utils';
+import { checkOi33Admin, checkUserFlag } from './utils';
 
 function resolveTarget(handler: any, uid?: number) {
     return Number(uid) || Number(handler.user?._id) || 0;
@@ -14,6 +15,11 @@ function resolveTarget(handler: any, uid?: number) {
 async function ensureCanViewTarget(handler: any, target: number) {
     if (target === Number(handler.user?._id)) return;
     await checkOi33Admin(handler.user?._id);
+}
+
+/** OI33 admins may inspect future assignments (and so may the dispatch token). */
+async function canViewFuture(handler: any): Promise<boolean> {
+    return (await checkUserFlag(Number(handler.user?._id))) >= 2;
 }
 
 function monthLabel(month: string) {
@@ -28,21 +34,40 @@ class DailyTaskPageHandler extends Handler {
     async get(domainId: string, uid?: number, month?: string, date?: string) {
         const target = resolveTarget(this, uid);
         await ensureCanViewTarget(this, target);
+        const adminView = await canViewFuture(this);
 
         const today = shanghaiToday();
-        let selectedMonth = isValidMonthString(month) ? month : shanghaiMonth();
-        const selectedDate = isValidDateString(date)
+        const currentMonth = today.slice(0, 7);
+        let futureLocked = false;
+
+        let selectedMonth = isValidMonthString(month) ? month : currentMonth;
+        // Future months are pointless for non-admins (no task can be shown);
+        // clamp them so the page always lands on a viewable month.
+        if (!adminView && selectedMonth > currentMonth) {
+            selectedMonth = currentMonth;
+            futureLocked = true;
+        }
+        let selectedDate = isValidDateString(date)
             ? date
-            : (selectedMonth === today.slice(0, 7) ? today : monthStart(selectedMonth));
+            : (selectedMonth === currentMonth ? today : monthStart(selectedMonth));
+        if (!adminView && !isDailyDateOpen(selectedDate, today)) {
+            selectedDate = today;
+            futureLocked = true;
+        }
         if (selectedDate.slice(0, 7) !== selectedMonth) selectedMonth = selectedDate.slice(0, 7);
 
         // Catch up any reward that a missed judge event left behind for the day
-        // the viewer is looking at. Month-wide cells stay read-only.
-        await oi33Model.syncDailyTaskReward(domainId, target, selectedDate).catch((e) => {
-            console.error('[oi33] daily task reward sync failed:', e);
-        });
+        // the viewer is looking at. Month-wide cells stay read-only, and future
+        // dates have nothing to settle.
+        if (isDailyDateOpen(selectedDate, today)) {
+            await oi33Model.syncDailyTaskReward(domainId, target, selectedDate).catch((e) => {
+                console.error('[oi33] daily task reward sync failed:', e);
+            });
+        }
 
-        const { weeks, days } = await oi33Model.getDailyMonthView(domainId, target, selectedMonth);
+        const { weeks, days } = await oi33Model.getDailyMonthView(domainId, target, selectedMonth, {
+            visibleUntil: adminView ? undefined : today,
+        });
         const selected = (days as any)[selectedDate] || null;
         const monthTasks = Object.values(days) as any[];
         const completedDays = monthTasks.filter((day) => day.rewardTier >= day.task.problems.length).length;
@@ -52,6 +77,9 @@ class DailyTaskPageHandler extends Handler {
         this.response.body = {
             targetUid: target,
             isSelf: target === Number(this.user._id),
+            adminView,
+            futureLocked,
+            canGoNextMonth: adminView || selectedMonth < currentMonth,
             today,
             month: selectedMonth,
             monthLabel: monthLabel(selectedMonth),
@@ -77,13 +105,22 @@ class DailyPlanPageHandler extends Handler {
     async get(domainId: string, uid?: number, date?: string) {
         const target = resolveTarget(this, uid);
         await ensureCanViewTarget(this, target);
-        const selectedDate = isValidDateString(date) ? date : shanghaiToday();
+        const adminView = await canViewFuture(this);
+        const today = shanghaiToday();
+        let selectedDate = isValidDateString(date) ? date : today;
+        let futureLocked = false;
+        if (!adminView && !isDailyDateOpen(selectedDate, today)) {
+            selectedDate = today;
+            futureLocked = true;
+        }
         const view = await oi33Model.getDailyPlanView(domainId, target, selectedDate);
         this.response.template = 'oi33_daily_33.html';
         this.response.body = {
             targetUid: target,
             isSelf: target === Number(this.user._id),
-            today: shanghaiToday(),
+            adminView,
+            futureLocked,
+            today,
             selectedDate,
             view,
             sections: view?.sections || [],

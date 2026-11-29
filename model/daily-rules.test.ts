@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    buildMonthGrid, dayEndMs, dayStartMs, isValidDateString, isValidMonthString,
+    buildMonthGrid, dayEndMs, dayStartMs, isDailyDateOpen, isValidDateString, isValidMonthString,
     monthEnd, planSectionSizes, rewardDeltaForTier, rewardTierForSolved, rewardTotalForTier,
     sectionTitle, shanghaiDate, shanghaiMonth, shanghaiToday, shiftMonth,
 } from './daily-rules.ts';
@@ -29,6 +29,15 @@ test('Asia/Shanghai day boundaries start at 04:00', () => {
     assert.equal(shanghaiToday(Date.parse('2026-11-28T20:00:00Z')), '2026-11-29');
     assert.equal(shanghaiMonth(Date.parse('2026-11-30T18:00:00Z')), '2026-11'); // 02:00 Dec 1 local
     assert.equal(shanghaiMonth(Date.parse('2026-11-30T20:00:00Z')), '2026-12'); // 04:00 Dec 1 local
+});
+
+test('future assignments are hidden from non-admin viewers', () => {
+    assert.equal(isDailyDateOpen('2026-11-29', '2026-11-29'), true);
+    assert.equal(isDailyDateOpen('2026-11-28', '2026-11-29'), true);
+    assert.equal(isDailyDateOpen('2026-11-30', '2026-11-29'), false);
+    assert.equal(isDailyDateOpen('2026-12-01', '2026-11-30'), false);
+    // Defaults to the current logical day (04:00 boundary).
+    assert.equal(isDailyDateOpen('2999-01-01'), false);
 });
 
 test('month helpers', () => {
