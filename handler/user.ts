@@ -55,11 +55,14 @@ class CoinBillHandler extends Handler {
         }
         // 流水里只有 uid；这里把发送者 / 接收者（以及被查看的用户）解析成可渲染的
         // 用户文档，账单页才能显示用户名与认证信息而不是裸 uid。
+        const balanceUid = uid || Number(this.user._id);
         const uids = [...new Set([
             ...bills.flatMap((bill: any) => [Number(bill.rootId), Number(bill.userId)]),
             ...(uid ? [uid] : []),
+            ...(balanceUid ? [balanceUid] : []),
         ])];
         const udict = await loadOi33Users(domainId, uids, { viewerFlag });
+        const balanceDoc = udict[balanceUid];
         this.response.template = 'oi33_coin_bill.html';
         this.response.body = {
             uid,
@@ -70,6 +73,8 @@ class CoinBillHandler extends Handler {
             udict,
             viewerFlag,
             target: uid ? udict[uid] || null : null,
+            balance: Number(balanceDoc?.coin_now) || 0,
+            balanceLabel: uid ? '当前硬币余额' : '我的硬币余额',
         };
     }
 }

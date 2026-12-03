@@ -1,7 +1,7 @@
 // 猫罐头「买入价」（用户从池子买罐头的价格）的纯规则。
 //
 // 卖出价（用户把罐头卖回池子）仍由 can.ts 按 min(AMM, 储备支撑价) 计算，
-// 并受 ±3%/8h 限制——那是池子的偿付上限，不能向 AMM 靠拢。这里只计算
+// 并受 ±3%/日 限制——那是池子的偿付上限，不能向 AMM 靠拢。这里只计算
 // 池子卖罐头时的价格：它从上一期价格出发，向 AMM 与卖出价之间的目标靠拢，
 // 从而在池内罐头稀缺时把「稀缺租金」留给池子，而不是按固定 5%/10% 贱卖。
 //
@@ -10,7 +10,7 @@
 //   ammPrice        系统猫粮总量 / 池内罐头
 //   previousBuyPrice 上一期「买入价」（价格点里存的 buyPrice）
 //   alphaPercent    向 AMM 靠拢的比例：0 = 只按最低价差，100 = 完全按 AMM
-//   maxTickPercent  每 8 小时最多变动百分比
+//   maxTickPercent  每期（每天 04:00）最多变动百分比
 //   maxMultiple     买入价最高为卖出价的多少倍
 //   minSpreadPercent 买入价相对卖出价的最低百分比价差（默认 10%）
 //
@@ -23,6 +23,20 @@ export const SALE_MIN_SPREAD_PERCENT = 10;
 
 function ceilDivide(numerator: number, denominator: number) {
     return Math.floor((numerator + denominator - 1) / denominator);
+}
+
+export interface ShanghaiPriceParts {
+    year: number;
+    month: number;
+    day: number;
+    hour: number;
+}
+
+/** One price slot per Shanghai day, anchored at 04:00. */
+export function catCanPriceSlot(parts: ShanghaiPriceParts): Date {
+    let slot = Date.UTC(parts.year, parts.month - 1, parts.day) - 4 * 3600 * 1000;
+    if (parts.hour < 4) slot -= 24 * 3600 * 1000;
+    return new Date(slot);
 }
 
 export interface CatCanBuyPriceInput {

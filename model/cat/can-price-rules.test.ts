@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { catCanPriceSlot } from './can-price-rules.ts';
 import { test } from 'node:test';
 import {
     nextCatCanBuyPrice, SALE_MAX_MULTIPLE, SALE_MAX_TICK_PERCENT,
@@ -27,7 +28,7 @@ test('默认参数与截图一致：231/1803、上一期 243，先走 10% 到 26
     assert.equal(SALE_MIN_SPREAD_PERCENT, 10);
 });
 
-test('每 8 小时最多变动 10%，下一期从 255 到 281', () => {
+test('每期最多变动 10%，下一期从 255 到 281', () => {
     const result = nextCatCanBuyPrice({
         sellPrice: 231,
         ammPrice: 1803,
@@ -104,4 +105,11 @@ test('脏数据被夹到安全范围', () => {
     assert.equal(result.maxSale, 2);
     assert.equal(result.targetSale, 2);
     assert.equal(result.buyPrice, 2);
+});
+
+test('cat can price slot is anchored at 04:00 Asia/Shanghai', () => {
+    assert.equal(catCanPriceSlot({ year: 2026, month: 12, day: 3, hour: 3 }).toISOString(), '2026-12-01T20:00:00.000Z');
+    assert.equal(catCanPriceSlot({ year: 2026, month: 12, day: 3, hour: 4 }).toISOString(), '2026-12-02T20:00:00.000Z');
+    assert.equal(catCanPriceSlot({ year: 2026, month: 12, day: 3, hour: 20 }).toISOString(), '2026-12-02T20:00:00.000Z');
+    assert.equal(catCanPriceSlot({ year: 2026, month: 12, day: 4, hour: 0 }).toISOString(), '2026-12-02T20:00:00.000Z');
 });

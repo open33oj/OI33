@@ -23,15 +23,15 @@
   <div class="medium-12 columns">
     <div class="section">
       <div class="section__header">
-        <h1 class="section__title">资产排名</h1>
+        <h1 class="section__title">资产排名 <span class="oi33-hint" style="font-size:.55em;font-weight:400;vertical-align:middle;">（每天 4 点更新）</span></h1>
         <div class="section__tools">
+          <a href="{{ url('ranking') }}" class="rounded primary button">资产排名</a>
           <a href="{{ url('oi33_at_cf_rating') }}" class="rounded button">AT / CF Rating 排名</a>
-          <a href="{{ url('oi33_cat_can') }}" class="rounded button">猫罐头市场</a>
         </div>
       </div>
       <div class="section__body">
         <p class="oi33-hint">
-          猫粮按 1g 计；猫罐头按当前卖出价 <strong>{{ sellPrice }}g/个</strong> 折算；
+          猫粮按 1g 计；猫罐头（含奖章折算出的罐头）按当前买入价 <strong>{{ buyPrice }}g/个</strong> 折算；
           奖章优先按当前拍卖价（无出价按起拍价），没有当前拍卖时按最近成交价；
           盲盒奖章按当前盲盒售价（猫罐头数）折算，多个盲盒取最低价。总奖章数量包含一般奖章的重复份数。
         </p>

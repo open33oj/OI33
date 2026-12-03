@@ -118,7 +118,7 @@
           <small>{% if priceHistory.mode == 'line' %}单位：猫粮 / 个；日线取每日最后一个报价{% else %}单位：猫粮 / 个；周 / 月为区间 OHLC（空心涨、实心跌）{% endif %}</small>
         </div>
         {% if not priceHistory.hasData %}
-        <p class="oi33-can-history-empty">暂无价格记录：每个 8 小时价格槽会在第一次交易 / 访问市场时写入。</p>
+        <p class="oi33-can-history-empty">暂无价格记录：每天 04:00 的价格槽会在第一次交易 / 访问市场时写入。</p>
         {% elif priceHistory.mode == 'line' %}
         <div class="oi33-can-history-wrap">
           <svg class="oi33-can-history-chart" viewBox="{{ priceHistory.viewBox }}" role="img" aria-label="猫罐头买入价与卖出价日线图">
@@ -244,14 +244,14 @@
             <tr><td>AMM 价格</td><td>{{ market.ammPrice | round(2) }} 猫粮/个</td><td>系统猫粮总量 ÷ 池内罐头</td></tr>
             <tr><td>储备支撑价</td><td>{{ market.backingPrice | round(2) }} 猫粮/个</td><td>储备粮 ÷ 流通罐头；流通为 0 时取 AMM 价格</td></tr>
             <tr><td>原始目标价</td><td>{{ market.rawTarget | round(2) }} 猫粮/个</td><td>max(1, min(AMM 价格, 储备支撑价))</td></tr>
-            <tr><td>上一期卖出价</td><td>{{ market.previousPrice }} 猫粮/个</td><td>上一个 8 小时价格槽的卖出价，无记录时为初始价</td></tr>
+            <tr><td>上一期卖出价</td><td>{{ market.previousPrice }} 猫粮/个</td><td>上一个 04:00 价格槽的卖出价，无记录时为初始价</td></tr>
             <tr><td>单期波动限制</td><td>{{ market.lowerBound }} ~ {{ market.upperBound }} 猫粮/个</td><td>上一期卖出价 ±{{ market.maxTickPercent }}%</td></tr>
             <tr><td>限幅后目标价</td><td>{{ market.boundedTarget }} 猫粮/个</td><td>原始目标价取整后限制在波动范围内</td></tr>
             <tr><td>支撑价上限</td><td>{{ market.backingCap }} 猫粮/个</td><td>储备支撑价取整；流通为 0 时取限幅后目标价</td></tr>
             <tr><td>最终卖出价</td><td>{{ market.sellPrice }} 猫粮/个</td><td>max(1, min(限幅后目标价, 支撑价上限))；这是池子的偿付上限</td></tr>
-            <tr><td>本期实际买入价</td><td>{{ quote.buyPrice }} 猫粮/个</td><td>当前 8 小时价格槽实际成交价；最低为卖出价 × 1.10</td></tr>
+            <tr><td>本期实际买入价</td><td>{{ quote.buyPrice }} 猫粮/个</td><td>当前每天 04:00 价格槽的实际成交价；最低为卖出价 × 1.10</td></tr>
             <tr><td>目标买入价</td><td>{{ market.targetSale }} 猫粮/个</td><td>按当前 AMM：卖出价 + {{ market.saleAlphaPercent }}% × (AMM − 卖出价)</td></tr>
-            <tr><td>买入价单期最大变化</td><td>±{{ market.saleMaxTickPercent }}%</td><td>每 8 小时向目标靠拢；与卖出价的 ±{{ market.maxTickPercent }}% 独立</td></tr>
+            <tr><td>买入价单期最大变化</td><td>±{{ market.saleMaxTickPercent }}%</td><td>每天向目标靠拢；与卖出价的 ±{{ market.maxTickPercent }}% 独立</td></tr>
             <tr><td>买入价区间</td><td>{{ market.minSale }} ~ {{ market.maxSale }} 猫粮/个</td><td>最低 = 卖出价 × 1.10；最高 = min(卖出价 × {{ market.saleMaxMultiple }}, AMM)</td></tr>
             <tr><td>累计销毁手续费</td><td>{{ catFood.amount(market.feesBurned) }}</td><td>按成交额 {{ feeNumerator }}/{{ feeDenominator }} 收取并销毁</td></tr>
           </tbody>

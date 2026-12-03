@@ -2,7 +2,7 @@ import { db, ObjectId } from 'hydrooj';
 import { addLog, logColl } from '../log';
 import { userColl } from '../user';
 import { auctionSettleCanFlow } from './can-flow-rules';
-import { SALE_MIN_SPREAD_PERCENT, nextCatCanBuyPrice } from './can-price-rules';
+import { SALE_MIN_SPREAD_PERCENT, catCanPriceSlot, nextCatCanBuyPrice } from './can-price-rules';
 
 export const catCanBillColl = db.collection('oi33_cat_can_bill');
 export const catCanPoolColl = db.collection('oi33_cat_can_pool');
@@ -15,11 +15,11 @@ const BALANCE_COUNTER_VERSION = 1;
 const FEE_NUMERATOR = 25;
 const FEE_DENOMINATOR = 100000;
 const INITIAL_PRICE = 100;
-// The sell (buyback) price moves at most 3% per 8-hour tick. The buy (sale)
+// The sell (buyback) price moves at most 3% per daily tick. The buy (sale)
 // price has its own ramp toward the AMM; see ./can-price-rules.
 const MAX_TICK_PERCENT = 3;
 // 价格历史图：默认日线（每天最后一个报价），周/月切换为 K 线（区间 OHLC）。
-// 每个 8 小时一个价格槽，因此 30 天 ≈ 90 条、16 周 ≈ 336 条、12 个月 ≈ 1095 条。
+// 每天 04:00 一个价格槽，因此 30 天 30 条、16 周 112 条、12 个月约 365 条。
 export type PriceHistoryRange = 'day' | 'week' | 'month';
 export const CAT_CAN_ADMIN_ADJUSTMENT_MAX = 1_000_000_000;
 
@@ -47,8 +47,7 @@ function shanghaiParts(date = new Date()): ShanghaiParts {
 }
 
 function priceSlotFor(parts: ShanghaiParts) {
-    const slotHour = Math.floor(parts.hour / 8) * 8;
-    return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, slotHour - 8));
+    return catCanPriceSlot(parts);
 }
 
 async function getGlobalBalances() {
@@ -189,10 +188,15 @@ export async function ensureCurrentCatCanPrice(now = new Date()) {
     const slotAt = priceSlotFor(parts);
     const existing = await catCanPriceColl.findOne({ _id: slotAt });
     if (existing) return existing;
-    const [pool, previous] = await Promise.all([
+    const [pool, latest] = await Promise.all([
         getOrCreatePool(now),
-        catCanPriceColl.find({ _id: { $lt: slotAt } }).sort({ _id: -1 }).limit(1).next(),
+        catCanPriceColl.find({}).sort({ _id: -1 }).limit(1).next(),
     ]);
+    // During the one-time switch from 8-hour slots there may already be a
+    // newer quote than today's 04:00 slot. Keep using it instead of inserting
+    // a backdated daily slot; the next real 04:00 tick will create the daily one.
+    if (latest && new Date(latest._id).getTime() > slotAt.getTime()) return latest;
+    const previous = latest && new Date(latest._id).getTime() < slotAt.getTime() ? latest : null;
     const { sellPrice, buyPrice } = computeCatCanPriceParams(
         pool,
         Number(previous?.sellPrice) || 0,
@@ -411,7 +415,7 @@ export async function getCurrentQuote(now = new Date()) {
     return {
         isOpen: true,
         sellPrice,
-        // The current 8h slot's buyPrice is the actual quote. Keep the 10%
+        // The current daily slot's buyPrice is the actual quote. Keep the 10%
         // minimum spread for slots written before the dynamic rule existed.
         buyPrice: Math.max(calculateBuyPrice(sellPrice), Number(market.buyPrice) || 0),
     };
@@ -1170,7 +1174,7 @@ export async function getCatCanPage(uid: number, now = new Date(), range: string
         userColl.findOne({ _id: uid }),
         getOrCreatePool(now),
         getCatCanPriceHistory(priceRange, now),
-        catCanPriceColl.find({ _id: { $lt: slotAt } }).sort({ _id: -1 }).limit(1).next(),
+        catCanPriceColl.find({ _id: { $ne: slotAt } }).sort({ _id: -1 }).limit(1).next(),
         getCatCanEconomy(now),
     ]);
     const params = computeCatCanPriceParams(

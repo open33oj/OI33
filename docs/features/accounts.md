@@ -24,7 +24,7 @@
 - 资料页 `user_detail.html`：简介 / 奖章展示墙 / 学习记录（默认折叠）/ 注册信息（管理员）；
   侧栏 `partials/oi33_profile.html` 的 `userCard` 内含快捷跳转。
 - 生日 `/oi33/birthday`、徽章 `/oi33/badge`、`/oi33/badge/manage`（flag≥2）。
-- 硬币账单 `/oi33/coin/bill/:uid`（uid=0 为全部），管理员看实名+昵称，其他人只看昵称。
+- 硬币账单 `/oi33/coin/bill/:uid`（uid=0 为全部），管理员看实名+昵称，其他人只看昵称；页面顶部显示当前硬币余额（全部账单显示查看者自己的余额）。
 
 ## 申请与认证
 

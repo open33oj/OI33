@@ -3,6 +3,7 @@ import {
 } from 'hydrooj';
 import { auctionColl } from './auction';
 import { blindboxColl } from './blindbox';
+import { assetLevel } from './asset-rules';
 import { ensureCurrentCatCanPrice } from './cat/can';
 import { medalColl, userMedalColl } from './medal/definition';
 import { medalCategoryOf } from './medal/rules';
@@ -11,6 +12,7 @@ import { userColl } from './user';
 export interface AssetRankingRow {
     uid: number;
     rank: number;
+    level: number;
     catFood: number;
     catCan: number;
     medalCount: number;
@@ -144,7 +146,7 @@ export async function buildAssetRanking(domainId: string, page = 1, viewerUid?: 
             ?? 0;
         const stat = medalStats.get(uid) || { count: 0, value: 0 };
         stat.count += copies;
-        stat.value += copies * cans * sellPrice;
+        stat.value += copies * cans * buyPrice;
         medalStats.set(uid, stat);
     }
 
@@ -158,21 +160,29 @@ export async function buildAssetRanking(domainId: string, page = 1, viewerUid?: 
             catCan: balance.catCan,
             medalCount: medals.count,
             medalAsset: medals.value,
-            totalAsset: balance.catFood + balance.catCan * sellPrice + medals.value,
+            totalAsset: balance.catFood + balance.catCan * buyPrice + medals.value,
+            level: 0,
         };
     });
     rows.sort((a, b) => b.totalAsset - a.totalAsset
         || b.catFood - a.catFood
         || b.catCan - a.catCan
         || a.uid - b.uid);
-    rows.forEach((row, index) => { row.rank = index + 1; });
+    rows.forEach((row, index) => {
+        row.rank = index + 1;
+        row.level = assetLevel(row.totalAsset);
+    });
 
     const upcount = Math.max(1, Math.ceil(rows.length / pageSize));
     const current = Math.min(upcount, currentPage);
     const pageRows = rows.slice((current - 1) * pageSize, current * pageSize);
     const udict = pageRows.length ? await UserModel.getList(domainId, pageRows.map((row) => row.uid)) : {};
     const rendered = pageRows
-        .map((row) => ({ ...row, udoc: (udict as any)[row.uid] }))
+        .map((row) => {
+            const udoc = (udict as any)[row.uid];
+            if (udoc) udoc.oi33_asset_level = row.level;
+            return { ...row, udoc };
+        })
         .filter((row) => row.udoc);
 
     const myRow = viewerUid ? rows.find((row) => row.uid === Number(viewerUid)) || null : null;
