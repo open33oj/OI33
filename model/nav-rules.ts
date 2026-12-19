@@ -176,9 +176,6 @@ export const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
             {
                 label: '每日任务', href: '/oi33/daily', icon: 'calendar', prefix: 'oi33_daily', exact: true, login: true,
             },
-            {
-                label: '每日 33 题', href: '/oi33/daily-33', icon: 'ordered_list', prefix: 'oi33_daily_33', exact: true, login: true,
-            },
             { node: 'record_main', icon: 'activity' },
         ],
     },

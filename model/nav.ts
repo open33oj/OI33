@@ -150,6 +150,8 @@ export function buildNavGroups(
                 });
             } else {
                 const link = resolveLink(handler, item);
+                // 每日 33 题 is reached from the daily-task page, never the rail.
+                if (link && /(?:^|\/)oi33\/daily-33\/?(?:[?#]|$)/.test(link.href)) continue;
                 if (link) items.push(link);
             }
         }
@@ -161,9 +163,6 @@ export function buildNavGroups(
 const DAILY_NAV_ITEMS = [
     {
         label: '每日任务', href: '/oi33/daily', icon: 'calendar', prefix: 'oi33_daily', exact: true, login: true,
-    },
-    {
-        label: '每日 33 题', href: '/oi33/daily-33', icon: 'ordered_list', prefix: 'oi33_daily_33', exact: true, login: true,
     },
 ];
 
@@ -189,13 +188,19 @@ export async function ensureDailyNavEntries(): Promise<boolean> {
 
     let changed = false;
     const dailyHrefs = new Set(DAILY_NAV_ITEMS.map((item) => item.href));
-    // Daily items belong to the first group only; strip stray copies from the
-    // other groups so an old separate "常用功能" group disappears.
+    // 每日 33 题 is now reached from the daily-task page, not the sidebar.
+    const retiredHrefs = new Set(['/oi33/daily-33']);
+    // Daily items belong to the first group only; strip retired links from all
+    // groups and stray daily-task copies from the other groups.
     const first = groups[0];
     first.items = Array.isArray(first.items) ? first.items : [];
-    for (const group of groups.slice(1)) {
+    for (let gi = 0; gi < groups.length; gi += 1) {
+        const group = groups[gi];
         if (!Array.isArray(group?.items)) continue;
-        const kept = group.items.filter((item: any) => !dailyHrefs.has(item?.href));
+        const kept = group.items.filter((item: any) => {
+            if (retiredHrefs.has(item?.href)) return false;
+            return gi === 0 || !dailyHrefs.has(item?.href);
+        });
         if (kept.length !== group.items.length) {
             group.items = kept;
             changed = true;

@@ -58,6 +58,7 @@
       <div class="section__header">
         <h1 class="section__title">每日任务{% if not isSelf %} · UID {{ targetUid }}{% endif %}</h1>
         <div class="section__tools">
+          <a class="button" href="{{ url('oi33_daily_33', query={date: selectedDate}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">每日 33 题</a>
           <a class="button" href="{{ url('oi33_daily', query={month: prevMonth}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">‹ 上个月</a>
           {% if canGoNextMonth %}
           <a class="button" href="{{ url('oi33_daily', query={month: nextMonth}) }}{% if not isSelf %}&uid={{ targetUid }}{% endif %}">下个月 ›</a>

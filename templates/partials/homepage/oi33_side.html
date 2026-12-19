@@ -76,7 +76,7 @@
         <a href="{{ url('oi33_auction') }}">{% if payload.market.auctionCount %}{{ payload.market.auctionCount }} 个奖章拍卖中{% else %}暂无奖章拍卖{% endif %}</a>
       </p>
       <p class="oi33-home-side__auction-link oi33-home-side__blindbox-link">
-        <a href="{{ url('oi33_blindbox') }}">{% if payload.market.blindboxCount %}有 {{ payload.market.blindboxCount }} 个盲盒可抽取{% else %}暂无盲盒可抽取{% endif %}</a>
+        <a href="{{ url('oi33_blindbox') }}">{% if payload.market.blindboxCount %}{{ payload.market.blindboxCount }} 个盲盒可抽取{% else %}暂无盲盒可抽取{% endif %}</a>
       </p>
     </div>
     {% endif %}
