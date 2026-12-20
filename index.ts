@@ -25,6 +25,7 @@ import { apply as applyBlindbox } from './handler/blindbox';
 import { apply as applyDiscuss } from './handler/discuss';
 import { apply as applyOps } from './handler/ops';
 import { apply as applyDaily } from './handler/daily';
+import { apply as applyAnnual } from './handler/annual';
 import { apply as applyDailyApi } from './handler/daily-api';
 import { apply as applyDailyAdmin } from './handler/daily-admin';
 import { apply as applyAssetRanking } from './handler/ranking';
@@ -282,6 +283,7 @@ export async function apply(ctx: Context) {
         ['dailyApi', applyDailyApi],
         ['dailyAdmin', applyDailyAdmin],
         ['assetRanking', applyAssetRanking],
+        ['annual', applyAnnual],
     ];
     for (const [name, fn] of parts) {
         await applyPart(name, ctx, fn);

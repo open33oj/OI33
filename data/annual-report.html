@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="ubuntu">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#300a24">
+    <meta name="description" content="三三信奥@33OJ 2026 冬至年报">
+    <title>三三信奥@33OJ · 2026 冬至年报</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23300a24'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' font-weight='bold' text-anchor='middle' fill='%238ae234'%3E33%3C/text%3E%3C/svg%3E">
+    <style>
+/* ------------------------------------------------------------------
+ * 三三信奥@33OJ · 2026 冬至年报（TUI）
+ * 所有样式都作用在 .terminal / .modal 内，不污染站点主题。
+ * ------------------------------------------------------------------ */
+
+:root {
+    color-scheme: dark;
+
+    /* 默认主题：Ubuntu 默认终端的 Aubergine 紫（#300A24）+ Ubuntu 橙。 */
+    --bg: #300a24;
+    --solid: #26081d;
+    --fg: #f8f2f6;
+    --fg-soft: #e6d5e2;
+    --dim: #b9a3b6;
+    --muted: #7e6178;
+    --accent: #8ae234;
+    --accent-rgb: 138, 226, 52;
+    --accent-2: #c9a0dc;
+    --amber: #c9a0dc;
+    --amber-rgb: 201, 160, 220;
+    --red: #ef6b6b;
+
+    /* 品牌串三三信奥@33OJ 统一用 Ubuntu 终端绿，不随主题强调色变化。 */
+    --brand: #8ae234;
+    --brand-rgb: 138, 226, 52;
+
+    --line: rgba(255, 240, 248, .16);
+    --line-2: rgba(255, 240, 248, .30);
+    --terminal-bg: rgba(48, 10, 36, .96);
+
+    --font: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", "SF Mono",
+        Menlo, Consolas, "Liberation Mono", "Noto Sans Mono CJK SC",
+        "Sarasa Mono SC", "PingFang SC", "Microsoft YaHei", monospace;
+
+    --cell: clamp(8px, 1vw, 11px);
+    --heat-gap: 3px;
+}
+
+html[data-theme="green"] {
+    --bg: #040805;
+    --solid: #061009;
+    --fg: #d9ffe5;
+    --fg-soft: #b9e9c7;
+    --dim: #7fa68c;
+    --muted: #4d6e5b;
+    --accent: #7dffab;
+    --accent-rgb: 125, 255, 171;
+    --accent-2: #e6ff86;
+    --amber: #ffc865;
+    --amber-rgb: 255, 200, 101;
+    --red: #ff7c74;
+    --line: rgba(125, 255, 171, .18);
+    --line-2: rgba(125, 255, 171, .34);
+    --terminal-bg: rgba(4, 10, 6, .96);
+}
+
+html[data-theme="amber"] {
+    --bg: #080603;
+    --solid: #0e0a04;
+    --fg: #ffe9be;
+    --fg-soft: #f3d9a7;
+    --dim: #b49765;
+    --muted: #725d3b;
+    --accent: #ffc66b;
+    --accent-rgb: 255, 198, 107;
+    --accent-2: #ffe7a8;
+    --amber: #ffd98c;
+    --amber-rgb: 255, 217, 140;
+    --red: #ff8a7c;
+    --line: rgba(255, 198, 107, .19);
+    --line-2: rgba(255, 198, 107, .36);
+    --terminal-bg: rgba(10, 7, 2, .96);
+}
+
+html[data-theme="ice"] {
+    --bg: #03080b;
+    --solid: #051116;
+    --fg: #d2f4ff;
+    --fg-soft: #b4e2ef;
+    --dim: #7198a6;
+    --muted: #456673;
+    --accent: #8ee6ff;
+    --accent-rgb: 142, 230, 255;
+    --accent-2: #d1f6ff;
+    --amber: #ffd083;
+    --amber-rgb: 255, 208, 131;
+    --red: #ff8d8d;
+    --line: rgba(142, 230, 255, .19);
+    --line-2: rgba(142, 230, 255, .36);
+    --terminal-bg: rgba(3, 9, 12, .96);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--bg);
+    scrollbar-color: var(--accent) var(--bg);
+    scrollbar-width: thin;
+}
+
+body {
+    min-height: 100%;
+    margin: 0;
+    padding: 18px 14px 26px;
+    overflow-x: hidden;
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+    font-variant-numeric: tabular-nums;
+    background:
+        radial-gradient(1100px 560px at 50% -8%, rgba(var(--accent-rgb), .08), transparent 64%),
+        var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+body.is-modal {
+    overflow: hidden;
+}
+
+::selection {
+    color: var(--bg);
+    background: var(--accent);
+}
+
+button,
+select,
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: var(--accent);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+    margin: 0;
+}
+
+pre {
+    margin: 0;
+    font-family: inherit;
+}
+
+:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* ---------- screen effects ---------- */
+
+.fx {
+    position: fixed;
+    z-index: 80;
+    pointer-events: none;
+}
+
+.fx-scanlines {
+    inset: 0;
+    opacity: .32;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, .24) 0,
+        rgba(0, 0, 0, .24) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    animation: scan-flicker 9s steps(2, end) infinite;
+}
+
+.fx-vignette {
+    inset: 0;
+    z-index: 79;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, .46) 100%);
+}
+
+@keyframes scan-flicker {
+    0%, 100% { opacity: .28; }
+    50% { opacity: .36; }
+}
+
+/* ---------- utility ---------- */
+
+.sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    top: -60px;
+    left: 14px;
+    z-index: 300;
+    padding: 8px 12px;
+    color: var(--bg);
+    background: var(--accent);
+    text-decoration: none;
+    transition: top .15s ease;
+}
+
+.skip-link:focus {
+    top: 10px;
+}
+
+.label {
+    color: var(--dim);
+    font-size: .66rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.dim { color: var(--dim); }
+.muted { color: var(--muted); }
+.accent { color: var(--accent); }
+.amber { color: var(--amber); }
+.red { color: var(--red); }
+.small { font-size: .78rem; }
+.nowrap { white-space: nowrap; }
+
+/* ---------- terminal frame ---------- */
+
+.terminal {
+    display: flex;
+    flex-direction: column;
+    width: min(1180px, 100%);
+    min-height: calc(100vh - 44px);
+    min-height: calc(100dvh - 44px);
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    background: var(--terminal-bg);
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, .55),
+        0 26px 90px rgba(0, 0, 0, .58),
+        inset 0 0 80px rgba(var(--accent-rgb), .02);
+}
+
+.titlebar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--terminal-bg);
+    backdrop-filter: blur(7px);
+}
+
+.brand {
+    color: var(--brand);
+    font-weight: 700;
+    letter-spacing: .03em;
+    white-space: nowrap;
+    text-shadow: 0 0 18px rgba(var(--brand-rgb), .25);
+}
+
+.titlebar__title {
+    color: var(--dim);
+    font-size: .8rem;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+
+.titlebar__right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-left: auto;
+}
+
+.domain-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--dim);
+    font-size: .72rem;
+}
+
+.domain-pick__value {
+    max-width: 220px;
+    overflow: hidden;
+    color: var(--fg);
+    font-size: .76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.domain-pick select {
+    max-width: 150px;
+    padding: 2px 5px;
+    color: var(--fg);
+    background: var(--solid);
+    border: 1px solid var(--line);
+    border-radius: 0;
+    font-size: .76rem;
+    outline: none;
+}
+
+.domain-pick select:hover,
+.domain-pick select:focus-visible {
+    border-color: var(--line-2);
+}
+
+.demo-tag {
+    padding: 1px 6px;
+    color: var(--amber);
+    border: 1px dashed var(--line-2);
+    font-size: .62rem;
+    letter-spacing: .14em;
+    user-select: none;
+}
+
+.commandbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    padding: 14px 20px 0;
+    line-height: 1.45;
+}
+
+.prompt {
+    color: var(--brand);
+    white-space: nowrap;
+}
+
+.command {
+    min-width: 0;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+}
+
+.cursor {
+    display: inline-block;
+    width: .55em;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: -.16em;
+    background: var(--accent);
+    animation: cursor-blink 1.15s steps(1, end) infinite;
+}
+
+@keyframes cursor-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+.stage {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 20px 30px;
+}
+
+.scene {
+    display: none;
+    padding-top: 6px;
+}
+
+.scene.is-active {
+    display: block;
+    animation: scene-in .22s ease-out both;
+}
+
+@keyframes scene-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---------- admin preview banner ---------- */
+
+.admin-live-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 6px 18px;
+    color: var(--amber);
+    border-bottom: 1px solid var(--line);
+    background: rgba(var(--amber-rgb), .05);
+    font-size: .72rem;
+    line-height: 1.5;
+    letter-spacing: .04em;
+}
+
+.admin-live-banner__dot {
+    width: 7px;
+    height: 7px;
+    background: var(--amber);
+    box-shadow: 0 0 10px rgba(var(--amber-rgb), .5);
+    animation: live-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .35; transform: scale(.78); }
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--terminal-bg);
+    backdrop-filter: blur(7px);
+}
+
+.controls__nav,
+.controls__util {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+
+.controls__meta {
+    margin-left: auto;
+}
+
+.progress {
+    color: var(--dim);
+    font-size: .7rem;
+    letter-spacing: .08em;
+    white-space: nowrap;
+}
+
+.progress__bar {
+    color: var(--accent);
+    letter-spacing: .02em;
+}
+
+.progress__label {
+    color: var(--dim);
+}
+
+.btn {
+    padding: 2px 5px;
+    color: var(--fg-soft);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-size: .76rem;
+    line-height: 1.45;
+    text-align: left;
+    white-space: nowrap;
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+
+.btn:hover:not(:disabled) {
+    color: var(--accent);
+    border-color: var(--line);
+    background: rgba(var(--accent-rgb), .05);
+}
+
+.btn:disabled {
+    color: var(--muted);
+    cursor: default;
+    opacity: .55;
+}
+
+.btn--primary {
+    color: var(--accent);
+    border-color: var(--line);
+}
+
+.btn--primary:hover:not(:disabled) {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+/* ---------- scene heading ---------- */
+
+.scene-head {
+    margin: 8px 0 18px;
+}
+
+.eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--dim);
+    font-size: .66rem;
+    letter-spacing: .14em;
+}
+
+.eyebrow .idx {
+    color: var(--accent);
+}
+
+.scene-head h2 {
+    margin-top: 4px;
+    color: var(--fg);
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: .01em;
+}
+
+.scene-note {
+    margin-top: 5px;
+    color: var(--dim);
+    font-size: .8rem;
+}
+
+/* ---------- cover ---------- */
+
+.boot {
+    display: grid;
+    gap: 1px;
+    margin: 2px 0 18px;
+    color: var(--dim);
+    font-size: .8rem;
+    line-height: 1.75;
+}
+
+.boot .ok {
+    color: var(--accent);
+}
+
+.boot > div {
+    animation: boot-in .32s ease-out both;
+}
+
+.boot > div:nth-child(2) {
+    animation-delay: .08s;
+}
+
+.boot > div:nth-child(3) {
+    animation-delay: .16s;
+}
+
+@keyframes boot-in {
+    from { opacity: 0; transform: translateX(-4px); }
+    to { opacity: 1; transform: none; }
+}
+
+.ascii-year {
+    margin: 0 0 14px;
+    color: var(--accent);
+    font-size: clamp(8px, 1.15vw, 14px);
+    line-height: 1.05;
+    white-space: pre;
+    overflow-x: auto;
+    text-shadow: 0 0 20px rgba(var(--accent-rgb), .28);
+}
+
+.cover-kicker {
+    margin: 0 0 12px;
+    color: var(--dim);
+    font-size: .66rem;
+    line-height: 1.5;
+    letter-spacing: .13em;
+}
+
+.cover-kicker .brand-inline {
+    color: var(--brand);
+}
+
+.cover-title {
+    margin: 0 0 6px;
+    color: var(--fg);
+    font-size: clamp(2.5rem, 7.2vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: .08em;
+    text-shadow: 0 0 24px rgba(var(--accent-rgb), .18);
+}
+
+.cover-motto {
+    max-width: 34em;
+    margin: 0 0 18px;
+    color: var(--fg-soft);
+    font-size: clamp(.92rem, 1.3vw, 1.05rem);
+    line-height: 1.8;
+}
+
+.cover-meta {
+    display: grid;
+    gap: 2px;
+    max-width: 780px;
+    margin: 0;
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+    color: var(--fg-soft);
+    font-size: .82rem;
+}
+
+.cover-meta__row {
+    display: grid;
+    grid-template-columns: 6.8em minmax(0, 1fr);
+    gap: 12px;
+    padding: 2px 0;
+}
+
+.cover-meta__row > :first-child {
+    color: var(--dim);
+}
+
+.cover-meta__row > :last-child {
+    overflow-wrap: anywhere;
+}
+
+.cover-foot {
+    margin-top: 20px;
+}
+
+.hint {
+    color: var(--dim);
+    font-size: .78rem;
+}
+
+/* ---------- panels ---------- */
+
+.panel {
+    position: relative;
+    margin-top: 24px;
+    padding: 20px 16px 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .012);
+    min-width: 0;
+}
+
+.panel::before {
+    content: attr(data-title);
+    position: absolute;
+    top: -.72em;
+    left: 12px;
+    padding: 0 7px;
+    color: var(--accent);
+    background: var(--solid);
+    font-size: .65rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.panel > :last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- metrics ---------- */
+
+.lede {
+    margin: 0 0 18px;
+    padding-left: 14px;
+    border-left: 2px solid var(--accent);
+    color: var(--fg-soft);
+    font-size: clamp(.92rem, 1.3vw, 1.03rem);
+    line-height: 1.85;
+}
+
+.lede strong {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.overview {
+    display: grid;
+    grid-template-columns: minmax(190px, .78fr) minmax(0, 1.9fr);
+    gap: 22px;
+    align-items: center;
+}
+
+.hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 16px 18px 14px;
+    border: 1px solid var(--line);
+    background:
+        linear-gradient(180deg, rgba(var(--accent-rgb), .055), transparent 75%),
+        rgba(255, 255, 255, .015);
+}
+
+.hero__k {
+    color: var(--dim);
+    font-size: .64rem;
+    letter-spacing: .12em;
+}
+
+.hero__v {
+    color: var(--accent);
+    font-size: clamp(3.2rem, 8vw, 5.8rem);
+    font-weight: 700;
+    line-height: .95;
+    letter-spacing: -.02em;
+    text-shadow: 0 0 28px rgba(var(--accent-rgb), .28);
+}
+
+.hero__note {
+    margin-top: 8px;
+    color: var(--fg-soft);
+    font-size: .78rem;
+    line-height: 1.6;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    margin: 4px 0 0;
+}
+
+.metrics--five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.metric {
+    min-width: 0;
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+}
+
+.metric__k {
+    color: var(--dim);
+    font-size: .65rem;
+    letter-spacing: .07em;
+    line-height: 1.5;
+}
+
+.metric__v {
+    margin-top: 2px;
+    color: var(--fg);
+    font-size: clamp(1.35rem, 3.4vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.metric__v small {
+    color: var(--dim);
+    font-size: .55em;
+    font-weight: 400;
+    margin-left: 3px;
+}
+
+.metric--accent .metric__v {
+    color: var(--accent);
+}
+
+.bar-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    line-height: 1.5;
+}
+
+.bar {
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: .05em;
+    font-size: .92em;
+}
+
+.bar__on {
+    color: var(--accent);
+}
+
+.bar__off {
+    color: var(--muted);
+}
+
+.note {
+    margin-top: 14px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+    color: var(--dim);
+    font-size: .77rem;
+    line-height: 1.7;
+}
+
+/* ---------- stats ---------- */
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 10px;
+    margin: 0 0 4px;
+}
+
+.stat {
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .01);
+}
+
+.stat__k {
+    color: var(--dim);
+    font-size: .64rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.stat__v {
+    margin-top: 3px;
+    color: var(--fg);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.stat__v small {
+    color: var(--dim);
+    font-size: .55em;
+    font-weight: 400;
+}
+
+/* ---------- heatmap ---------- */
+
+.heat-wrap {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+
+.heat__weekdays {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    gap: var(--heat-gap);
+    padding-right: 2px;
+    color: var(--muted);
+    font-size: .58rem;
+    line-height: 1;
+    text-align: right;
+}
+
+.heat__weekdays span {
+    display: grid;
+    place-items: center end;
+}
+
+.heat__scroll {
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.heat {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, var(--cell));
+    gap: var(--heat-gap);
+    width: max-content;
+}
+
+.heat__cell {
+    width: var(--cell);
+    height: var(--cell);
+    border: 1px solid rgba(var(--accent-rgb), .10);
+    background: rgba(var(--accent-rgb), .025);
+}
+
+.heat__cell.l1 { background: rgba(var(--accent-rgb), .18); }
+.heat__cell.l2 { background: rgba(var(--accent-rgb), .34); }
+.heat__cell.l3 { background: rgba(var(--accent-rgb), .58); }
+.heat__cell.l4 { background: rgba(var(--accent-rgb), .86); box-shadow: 0 0 7px rgba(var(--accent-rgb), .20); }
+.heat__cell.empty { border-color: transparent; background: transparent; }
+
+.heat__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    color: var(--dim);
+    font-size: .7rem;
+}
+
+.heat__legend .heat__cell {
+    width: 10px;
+    height: 10px;
+}
+
+.heat__caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 3px;
+    color: var(--dim);
+    font-size: .7rem;
+}
+
+/* ---------- hours chart ---------- */
+
+.hours {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 104px;
+    padding: 4px 0 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.hours__bar {
+    flex: 1 1 0;
+    min-width: 3px;
+    min-height: 2px;
+    background: var(--accent);
+    opacity: .42;
+}
+
+.hours__bar.is-peak {
+    opacity: 1;
+    background: var(--accent-2);
+    box-shadow: 0 0 9px rgba(var(--accent-rgb), .4);
+}
+
+.hours__axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: .6rem;
+}
+
+/* ---------- moments log ---------- */
+
+.logs {
+    display: grid;
+    gap: 18px;
+    margin-top: 4px;
+}
+
+.log {
+    position: relative;
+    display: grid;
+    gap: 3px;
+    padding-left: 17px;
+    border-left: 1px solid var(--line);
+}
+
+.log::before {
+    content: "";
+    position: absolute;
+    top: .5em;
+    left: -4px;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), .4);
+}
+
+.log.kind-most::before { background: var(--amber); box-shadow: 0 0 10px rgba(var(--amber-rgb), .35); }
+.log.kind-fast::before { background: var(--accent-2); }
+.log.kind-long::before { background: var(--fg-soft); }
+.log.kind-last::before { background: var(--accent); }
+
+.log__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    color: var(--dim);
+    font-size: .68rem;
+    letter-spacing: .06em;
+}
+
+.log__kind {
+    color: var(--amber);
+}
+
+.log.kind-first .log__kind { color: var(--accent); }
+.log.kind-fast .log__kind { color: var(--accent-2); }
+.log.kind-long .log__kind { color: var(--fg-soft); }
+
+.log__title {
+    color: var(--fg);
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+.log__title .pid {
+    color: var(--accent);
+    margin-right: 6px;
+}
+
+.log__detail {
+    color: var(--dim);
+    font-size: .8rem;
+}
+
+/* ---------- tables ---------- */
+
+.table-wrap {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .8rem;
+}
+
+.table th,
+.table td {
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px dashed var(--line);
+    text-align: left;
+    vertical-align: baseline;
+    white-space: nowrap;
+}
+
+.table th:last-child,
+.table td:last-child {
+    padding-right: 0;
+}
+
+.table th {
+    color: var(--dim);
+    font-size: .62rem;
+    font-weight: 400;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.table td.num,
+.table th.num {
+    text-align: right;
+}
+
+.table tr:last-child td {
+    border-bottom: 0;
+}
+
+.table .rank-best {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* ---------- portrait / neofetch ---------- */
+
+.neofetch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 26px;
+    align-items: center;
+    margin-top: 2px;
+}
+
+.ascii-logo {
+    margin: 0;
+    overflow-x: auto;
+    color: var(--brand);
+    font-size: clamp(8px, .95vw, 12px);
+    line-height: 1.06;
+    white-space: pre;
+    text-shadow: 0 0 18px rgba(var(--brand-rgb), .24);
+}
+
+.nf {
+    min-width: 0;
+}
+
+.nf__head {
+    color: var(--accent);
+    font-size: 1.02rem;
+    font-weight: 600;
+}
+
+.nf__rule {
+    color: var(--muted);
+    font-size: .76rem;
+    letter-spacing: .08em;
+    line-height: 1.1;
+    margin: 2px 0 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+}
+
+.nf__grid {
+    display: grid;
+    gap: 3px;
+}
+
+.nf__row {
+    display: grid;
+    grid-template-columns: 7.3em minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    line-height: 1.55;
+}
+
+.nf__k {
+    color: var(--dim);
+    font-size: .75rem;
+}
+
+.nf__v {
+    color: var(--fg-soft);
+    font-size: .82rem;
+    overflow-wrap: anywhere;
+}
+
+.keyword {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 6px 12px;
+    color: var(--accent);
+    border: 1px solid var(--line-2);
+    background: rgba(var(--accent-rgb), .04);
+    font-size: 1.2rem;
+    line-height: 1.2;
+}
+
+.keyword::before {
+    content: "KEYWORD";
+    color: var(--dim);
+    font-size: .62rem;
+    letter-spacing: .12em;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.tag {
+    padding: 2px 7px;
+    color: var(--dim);
+    border: 1px solid var(--line);
+    font-size: .72rem;
+    line-height: 1.45;
+}
+
+.tag--accent {
+    color: var(--accent);
+    border-color: var(--line-2);
+}
+
+.portrait-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 4px;
+}
+
+.portrait-panels .span-2 {
+    grid-column: 1 / -1;
+}
+
+.lang-list,
+.tag-list {
+    display: grid;
+    gap: 7px;
+}
+
+.lang-row {
+    display: grid;
+    grid-template-columns: 5.4em minmax(0, 1fr) max-content;
+    gap: 9px;
+    align-items: baseline;
+    font-size: .8rem;
+}
+
+.lang-row__name {
+    color: var(--fg-soft);
+    overflow-wrap: anywhere;
+}
+
+.lang-row__val {
+    color: var(--dim);
+    white-space: nowrap;
+}
+
+.tag-row {
+    display: grid;
+    grid-template-columns: 6em minmax(0, 1fr) max-content;
+    gap: 9px;
+    align-items: baseline;
+    font-size: .8rem;
+}
+
+.tag-row__name {
+    color: var(--fg-soft);
+    overflow-wrap: anywhere;
+}
+
+.tag-row__val {
+    color: var(--dim);
+    white-space: nowrap;
+}
+
+/* ---------- community / ending ---------- */
+
+.community-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+}
+
+.echo {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border: 1px dashed var(--line);
+    color: var(--fg-soft);
+    line-height: 1.85;
+    font-size: .9rem;
+}
+
+.quote {
+    margin: 18px 0;
+    padding-left: 16px;
+    border-left: 2px solid var(--accent);
+    color: var(--fg-soft);
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    line-height: 1.8;
+}
+
+.ending {
+    padding-top: 2px;
+}
+
+.ending__title {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: clamp(2.2rem, 7vw, 4rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: .1em;
+    text-shadow: 0 0 26px rgba(var(--accent-rgb), .25);
+}
+
+.ending__quote {
+    max-width: 34em;
+    margin: 0 0 18px;
+    color: var(--fg-soft);
+    font-size: clamp(.96rem, 1.4vw, 1.1rem);
+    line-height: 1.9;
+}
+
+.ending__meta {
+    display: grid;
+    gap: 2px;
+    max-width: 760px;
+    margin: 16px 0 18px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+    color: var(--dim);
+    font-size: .78rem;
+}
+
+.ending__meta > div {
+    overflow-wrap: anywhere;
+}
+
+.ending__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.eof {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 20px;
+    color: var(--dim);
+    font-size: .74rem;
+    letter-spacing: .1em;
+}
+
+/* ---------- modal ---------- */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.modal[hidden] {
+    display: none;
+}
+
+.modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .74);
+    backdrop-filter: blur(4px);
+}
+
+.modal__panel {
+    position: relative;
+    z-index: 1;
+    width: min(980px, 100%);
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow: auto;
+    padding: 18px;
+    border: 1px solid var(--line-2);
+    background: var(--solid);
+    box-shadow: 0 30px 100px rgba(0, 0, 0, .68);
+}
+
+.modal__panel--text {
+    width: min(900px, 100%);
+}
+
+.modal__panel--share {
+    width: min(640px, 100%);
+    padding: 12px;
+}
+
+.modal__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+}
+
+.modal__head h2 {
+    margin-top: 2px;
+    color: var(--fg);
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.share-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.share-preview {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.share-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.text-report {
+    margin: 0;
+    padding: 14px;
+    overflow: auto;
+    color: var(--fg-soft);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font-size: .78rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1000px) {
+    .overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 860px) {
+    .neofetch,
+    .portrait-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .portrait-panels .span-2 {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 720px) {
+    body {
+        padding: 0;
+    }
+
+    .terminal {
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        border-left: 0;
+        border-right: 0;
+    }
+
+    .titlebar {
+        padding: 9px 12px;
+        gap: 5px 10px;
+    }
+
+    .titlebar__title {
+        display: none;
+    }
+
+    .commandbar {
+        padding: 12px 12px 0;
+    }
+
+    .stage {
+        padding: 6px 12px 24px;
+    }
+
+    .controls {
+        padding: 8px 10px;
+        gap: 4px 8px;
+    }
+
+    .controls__meta {
+        width: 100%;
+        margin-left: 0;
+        order: 3;
+    }
+
+    .btn {
+        font-size: .72rem;
+    }
+
+    .cover-meta__row {
+        grid-template-columns: 5.6em minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .nf__row {
+        grid-template-columns: 6.2em minmax(0, 1fr);
+    }
+
+    .modal {
+        padding: 10px;
+    }
+
+    .modal__panel {
+        max-height: 94vh;
+        max-height: 94dvh;
+        padding: 14px;
+    }
+}
+
+@media (max-width: 520px) {
+    .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .metric__v {
+        font-size: 1.65rem;
+    }
+
+    .stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .heat-wrap {
+        grid-template-columns: 0 minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .heat__weekdays {
+        display: none;
+    }
+
+    .ascii-year {
+        font-size: 9px;
+    }
+
+    .ascii-logo {
+        font-size: 9px;
+    }
+
+    .cover-title {
+        font-size: 2.7rem;
+    }
+
+    .titlebar__right {
+        gap: 6px;
+    }
+
+    .domain-pick .label {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+html.motion-off *,
+html.motion-off *::before,
+html.motion-off *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#stage">跳到报告内容</a>
+
+    <div class="fx fx-scanlines" aria-hidden="true"></div>
+    <div class="fx fx-vignette" aria-hidden="true"></div>
+
+    <main class="terminal" id="terminal">
+        <header class="titlebar">
+            <div class="brand">三三信奥@33OJ</div>
+            <div class="titlebar__title">// 2026 冬至年报</div>
+            <div class="titlebar__right">
+                <span class="domain-pick" title="当前域">
+                    <span class="label">DOMAIN</span>
+                    <span class="domain-pick__value" id="domainName"></span>
+                </span>
+            </div>
+        </header>
+
+        <div class="commandbar" aria-label="当前终端命令">
+            <span class="prompt">三三信奥@33OJ:~$</span>
+            <span class="command" id="cmdText"></span>
+            <span class="cursor" aria-hidden="true"></span>
+        </div>
+
+        <div class="stage" id="stage"></div>
+
+        <footer class="controls" aria-label="年报操作">
+            <div class="controls__nav">
+                <button class="btn" type="button" data-action="prev" aria-keyshortcuts="ArrowLeft" title="ArrowLeft">[←] 上一幕</button>
+                <button class="btn btn--primary" type="button" data-action="next" aria-keyshortcuts="ArrowRight" title="ArrowRight / Enter">[→] 下一幕</button>
+            </div>
+            <div class="controls__util">
+                <button class="btn" type="button" data-action="share" aria-keyshortcuts="S" title="S">[S] 分享</button>
+                <button class="btn" type="button" data-action="theme" aria-keyshortcuts="T" title="T">[T] 配色</button>
+                <button class="btn" type="button" data-action="text" aria-keyshortcuts="M" title="M">[M] 文本</button>
+                <button class="btn" type="button" data-action="home" aria-keyshortcuts="H" title="H">[H] 封面</button>
+            </div>
+            <div class="controls__meta">
+                <span class="progress" id="progressText">[░░░░░░░░] 01/08 COVER</span>
+            </div>
+        </footer>
+    </main>
+
+    <div class="sr-only" id="liveStatus" aria-live="polite"></div>
+
+    <div class="modal" id="shareModal" hidden>
+        <div class="modal__backdrop" data-close></div>
+        <div class="modal__panel modal__panel--share" role="dialog" aria-modal="true" aria-label="2026 冬至年报分享卡" tabindex="-1">
+            <div class="share-toolbar">
+                <button class="btn btn--primary" type="button" data-action="download-share">[ 下载 PNG ]</button>
+                <button class="btn" type="button" data-close aria-label="关闭分享卡">[Esc] 关闭</button>
+            </div>
+            <div class="share-preview">
+                <img id="shareImage" class="share-image" alt="2026 冬至年报分享卡">
+            </div>
+            <canvas id="shareCanvas" width="1080" height="1350" hidden aria-hidden="true"></canvas>
+        </div>
+    </div>
+
+    <div class="modal" id="textModal" hidden>
+        <div class="modal__backdrop" data-close></div>
+        <div class="modal__panel modal__panel--text" role="dialog" aria-modal="true" aria-labelledby="textTitle" tabindex="-1">
+            <div class="modal__head">
+                <div>
+                    <div class="label">TEXT / 02</div>
+                    <h2 id="textTitle">report.txt</h2>
+                </div>
+                <button class="btn" type="button" data-close aria-label="关闭文本报告">[Esc] 关闭</button>
+            </div>
+            <pre class="text-report" id="textReport" tabindex="0"></pre>
+        </div>
+    </div>
+
+    <noscript>
+        <p style="max-width:780px;margin:20px auto;padding:16px;border:1px solid #7dffab55;color:#d9ffe5;background:#061009;font-family:monospace;">
+            年报页面需要 JavaScript 才能切换分镜和生成分享图。无 JS 时请升级浏览器或联系管理员。
+        </p>
+    </noscript>
+
+    <script>
+(() => {
+    'use strict';
+
+    /* ==================================================================
+     * 0. 常量与 ASCII 字
+     * ================================================================== */
+
+    const REPORT_YEAR = 2026;
+    const WINDOW = {
+        start: '2025-12-21',
+        endExclusive: '2026-12-22',
+        cutoff: '2026-12-22T00:00:00+08:00',
+        solstice: '2026-12-22 04:50',
+    };
+
+    // Generated with: npx figlet -f "ANSI Shadow" 2026
+    const ASCII_2026 = [
+        "██████╗  ██████╗ ██████╗  ██████╗",
+        "╚════██╗██╔═████╗╚════██╗██╔════╝",
+        " █████╔╝██║██╔██║ █████╔╝███████╗",
+        "██╔═══╝ ████╔╝██║██╔═══╝ ██╔═══██╗",
+        "███████╗╚██████╔╝███████╗╚██████╔╝",
+        "╚══════╝ ╚═════╝ ╚══════╝ ╚═════╝",
+    ].join('\n');
+
+    // Generated with: npx figlet -f "ANSI Shadow" 33OJ
+    const ASCII_33OJ = [
+        "██████╗ ██████╗  ██████╗      ██╗",
+        "╚════██╗╚════██╗██╔═══██╗     ██║",
+        " █████╔╝ █████╔╝██║   ██║     ██║",
+        " ╚═══██╗ ╚═══██╗██║   ██║██   ██║",
+        "██████╔╝██████╔╝╚██████╔╝╚█████╔╝",
+        "╚═════╝ ╚═════╝  ╚═════╝  ╚════╝",
+    ].join('\n');
+    const QR_DATA_URLS = window.__ANNUAL_QR_URLS__ || {};
+
+    /* ==================================================================
+     * 1. 时间 / 数据工具
+     * ================================================================== */
+
+    function parseISO(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return Date.UTC(y, m - 1, d);
+    }
+
+    function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+    }
+
+    /* ==================================================================
+     * 2. 当前用户/当前域数据
+     *
+     * 页面由服务端注入 window.__ANNUAL_REPORTS__；这里只做展示态派生，
+     * 不再保留任何演示用户或假数据。
+     * ================================================================== */
+
+    function derivePersona(report) {
+        const isNight = report.peakHour >= 22 || report.peakHour <= 4;
+        const isEvening = report.peakHour >= 17 && report.peakHour < 22;
+        const isEarly = report.peakHour >= 5 && report.peakHour <= 9;
+
+        const keyword = isNight ? '夜航' : (isEvening ? '晚风' : (isEarly ? '晨光' : '日升'));
+        const timeBadge = isNight ? '夜猫子' : (isEvening ? '晚自习选手' : (isEarly ? '晨型人' : '日间选手'));
+
+        const tag = report.topTags[0] ? report.topTags[0][0] : '综合';
+        const tagNames = {
+            '图论': '图论选手',
+            '动态规划': 'DP 练习生',
+            '数据结构': '数据结构控',
+            '搜索': '搜索玩家',
+            '字符串': '字符串技师',
+            '数学': '数学派',
+        };
+        const tagBadge = tagNames[tag] || `${tag}选手`;
+        const streakBadge = report.maxStreak >= 40 ? '长跑型' : (report.maxStreak >= 14 ? '耐力选手' : '间歇型');
+        const rateBadge = report.acRate >= 0.8 ? '一击必杀' : (report.acRate >= 0.75 ? '稳准狠' : '死磕到底');
+        const languageBadge = report.languages.length >= 3
+            ? '多语言'
+            : (report.languages.length === 2 ? '双语选手' : '单语言派');
+
+        return {
+            keyword,
+            badges: [timeBadge, tagBadge, streakBadge, rateBadge, languageBadge],
+        };
+    }
+
+    const INJECTED_REPORTS = window.__ANNUAL_REPORTS__;
+    const reports = {};
+    if (INJECTED_REPORTS && typeof INJECTED_REPORTS === 'object') {
+        for (const [id, report] of Object.entries(INJECTED_REPORTS)) {
+            if (!report || typeof report !== 'object') continue;
+            const persona = derivePersona(report);
+            report.keyword = persona.keyword;
+            report.badges = persona.badges;
+            reports[id] = report;
+        }
+    }
+    const DOMAIN_ORDER = Object.keys(reports);
+    if (!DOMAIN_ORDER.length) {
+        document.body.innerHTML = '<div style="padding:32px;color:#f8f2f6;background:#300a24;font-family:monospace">年报数据加载失败，请刷新重试。</div>';
+        return;
+    }
+
+
+    /* ==================================================================
+     * 3. 文本与组件辅助
+     * ================================================================== */
+
+    const numberFormat = new Intl.NumberFormat('en-US');
+    const fmt = (value) => numberFormat.format(Number(value));
+    const pctText = (value, digits = 1) => `${Number(value).toFixed(digits)}%`;
+    const pad2 = (value) => String(value).padStart(2, '0');
+    const ESC_MAP = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+    };
+    const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ESC_MAP[char]);
+
+    function bar(percent, total = 20) {
+        const filled = clamp(Math.round((percent / 100) * total), 0, total);
+        return `<span class="bar" aria-hidden="true"><span class="bar__on">${'█'.repeat(filled)}</span><span class="bar__off">${'░'.repeat(total - filled)}</span></span>`;
+    }
+
+    function metric(label, value, unit = '') {
+        return `<div class="metric"><div class="metric__k">${label}</div><div class="metric__v">${value}${unit ? `<small>${unit}</small>` : ''}</div></div>`;
+    }
+
+    function stat(label, value) {
+        return `<div class="stat"><div class="stat__k">${label}</div><div class="stat__v">${value}</div></div>`;
+    }
+
+    function sceneHead(index, english, chinese, note = '') {
+        return `<div class="scene-head">
+            <div class="eyebrow"><span class="idx">[${pad2(index + 1)}]</span><span>${esc(english)}</span></div>
+            <h2>${esc(chinese)}</h2>
+            ${note ? `<p class="scene-note">${esc(note)}</p>` : ''}
+        </div>`;
+    }
+
+    function heatmap(daily) {
+        const offset = new Date(parseISO(daily[0].date)).getUTCDay();
+        const maxCount = Math.max(1, ...daily.map((day) => day.count));
+        let cells = '';
+        for (let i = 0; i < offset; i++) cells += '<span class="heat__cell empty" aria-hidden="true"></span>';
+        for (const day of daily) {
+            const level = day.count === 0 ? 0 : Math.min(4, Math.ceil((day.count / maxCount) * 4));
+            const title = `${day.date} · ${day.count} 次提交`;
+            cells += `<span class="heat__cell l${level}" title="${esc(title)}"></span>`;
+        }
+        const total = offset + daily.length;
+        const pad = (7 - (total % 7)) % 7;
+        for (let i = 0; i < pad; i++) cells += '<span class="heat__cell empty" aria-hidden="true"></span>';
+
+        const activeDays = daily.filter((day) => day.count > 0).length;
+        const ariaLabel = `提交热力图：${daily[0].date} 至 ${daily[daily.length - 1].date}，${activeDays} 天有提交`;
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+
+        return `<div class="heat-wrap">
+            <div class="heat__weekdays" aria-hidden="true">${weekdays.map((day) => `<span>${day}</span>`).join('')}</div>
+            <div>
+                <div class="heat__scroll" role="img" aria-label="${esc(ariaLabel)}">
+                    <div class="heat">${cells}</div>
+                </div>
+                <div class="heat__caption"><span>${daily[0].date}</span><span>${daily[daily.length - 1].date}</span></div>
+                <div class="heat__legend" aria-hidden="true">
+                    <span>less</span>
+                    <span class="heat__cell l0"></span><span class="heat__cell l1"></span><span class="heat__cell l2"></span><span class="heat__cell l3"></span><span class="heat__cell l4"></span>
+                    <span>more</span>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function hourlyChart(hourly, peakHour) {
+        const maxCount = Math.max(1, ...hourly);
+        const bars = hourly.map((value, hour) => {
+            const height = Math.max(2, (value / maxCount) * 100);
+            const title = `${pad2(hour)}:00 · ${value} 次提交`;
+            return `<span class="hours__bar${hour === peakHour ? ' is-peak' : ''}" style="height:${height.toFixed(1)}%" title="${esc(title)}"></span>`;
+        }).join('');
+        const peakLabel = `${pad2(peakHour)}:00–${pad2(peakHour + 1)}:00`;
+        return `<div class="hours" role="img" aria-label="${esc(`提交时段分布，最活跃的时段是 ${peakLabel}`)}">${bars}</div>`;
+    }
+
+    /* ==================================================================
+     * 4. 八个分镜
+     * ================================================================== */
+
+    function renderCover(report) {
+        return `<div class="boot" aria-hidden="true">
+                <div><span class="ok">[ OK ]</span> load domain <b>${esc(report.slug)}</b> ........ ${fmt(report.submissions)} records</div>
+                <div><span class="ok">[ OK ]</span> sync judge results ..... ${fmt(report.accepted)} AC</div>
+                <div><span class="ok">[ OK ]</span> seal report ............ ${esc(WINDOW.cutoff)}</div>
+            </div>
+            <pre class="ascii-year" aria-hidden="true">${ASCII_2026}</pre>
+            <div class="cover-kicker"><span class="brand-inline">三三信奥@33OJ</span> // WINTER SOLSTICE REPORT // ${REPORT_YEAR}</div>
+            <h1 class="cover-title">冬至年报</h1>
+            <p class="cover-motto">${esc(report.motto)}</p>
+            <div class="cover-meta">
+                <div class="cover-meta__row"><span>user</span><span>${esc(report.user)} <span class="dim">· 与 33OJ 相识 ${fmt(report.platformDays)} 天 · 加入于 ${esc(report.regat)}</span></span></div>
+                <div class="cover-meta__row"><span>domain</span><span>${esc(report.name)} <span class="dim">(${esc(report.slug)})</span></span></div>
+                <div class="cover-meta__row"><span>window</span><span>${WINDOW.start} 00:00 → ${WINDOW.endExclusive} 00:00 <span class="dim">(Asia/Shanghai)</span></span></div>
+                <div class="cover-meta__row"><span>seal</span><span>${esc(WINDOW.cutoff)} <span class="dim">· solstice ${WINDOW.solstice}</span></span></div>
+                <div class="cover-meta__row"><span>report</span><span>${esc(report.reportId)} <span class="dim">· checksum 0x${esc(report.checksum)}</span></span></div>
+            </div>
+            <p class="cover-foot hint">${report.windowDays} days in this year. 按 Enter / → 继续。</p>`;
+    }
+
+    function renderSummary(report) {
+        const beat = 100 - report.percentile;
+        return `${sceneHead(1, 'SUMMARY', '这一岁，你留下的数字', `${report.name} 口径 · ${WINDOW.start} → ${WINDOW.endExclusive}`)}
+            <p class="lede">这一岁，你在 <strong>${esc(report.name)}</strong> 提交了 <strong>${fmt(report.submissions)}</strong> 次，点亮 <strong>${fmt(report.solved)}</strong> 道题；最长连续 <strong>${fmt(report.maxStreak)}</strong> 天，<strong>${esc(report.peakHourLabel)}</strong> 是你的主场。</p>
+            <div class="overview">
+                <div class="hero">
+                    <div class="hero__k">SOLVED / AC 题数</div>
+                    <div class="hero__v">${fmt(report.solved)}</div>
+                    <div class="hero__note">道不同的题，在这一岁里被点亮。</div>
+                </div>
+                <div class="metrics metrics--five">
+                    ${metric('SUBMIT / 提交', fmt(report.submissions))}
+                    ${metric('AC / 通过', fmt(report.accepted))}
+                    ${metric('AC RATE / 通过率', pctText(report.acRate * 100))}
+                    ${metric('ACTIVE / 活跃', fmt(report.activeDays), '天')}
+                    ${metric('STREAK / 最长连续', fmt(report.maxStreak), '天')}
+                </div>
+            </div>
+            <div class="panel" data-title="PERCENTILE / 域内分位">
+                <div class="bar-line">
+                    <span class="accent">TOP ${report.percentile.toFixed(1)}%</span>
+                    ${bar(beat, 24)}
+                    <span class="dim">超过 ${beat.toFixed(1)}% 的域内活跃用户</span>
+                </div>
+                <p class="note">按本域 ${REPORT_YEAR} 年度 AC 题数统计，基数为 ${fmt(report.activeUsers)} 名活跃用户。</p>
+            </div>
+            <p class="note">封存时间 ${esc(WINDOW.cutoff)}。页面上的数字来自同一份快照；本域之外的记录不会进入这份年报。</p>`;
+    }
+
+    function renderTrace(report) {
+        return `${sceneHead(2, 'TRACE', `把这一岁铺成 ${report.windowDays} 格`, '每一格是一天；颜色越亮，提交越多。')}
+            <div class="stat-grid">
+                ${stat('ACTIVE DAYS', `${fmt(report.activeDays)} 天`)}
+                ${stat('LONGEST STREAK', `${fmt(report.maxStreak)} 天`)}
+                ${stat('PEAK HOUR', esc(report.peakHourLabel))}
+                ${stat('LATEST SUBMIT', esc(report.latestSubmit))}
+            </div>
+            <div class="panel" data-title="DAILY HEATMAP / 提交热力">
+                ${heatmap(report.daily)}
+            </div>
+            <p class="note">日期按 Asia/Shanghai 切分；最长连续只统计至少提交一次的连续日期。热力图的明暗按本域今年单日最高提交数归一化。</p>`;
+    }
+
+    function renderMoments(report) {
+        const kindLabels = {
+            first: 'FIRST_AC',
+            most: 'MOST_TRIED',
+            fast: 'FASTEST_AC',
+            long: 'LONGEST_CODE',
+            last: 'LAST_AC',
+        };
+        const logs = report.highlights.map((highlight) => `<article class="log kind-${highlight.kind}">
+                <div class="log__meta">
+                    <span class="log__kind">${kindLabels[highlight.kind] || highlight.kind.toUpperCase()}</span>
+                    <span>${esc(highlight.date)}</span>
+                </div>
+                <div class="log__title"><span class="pid">${esc(highlight.pid)}</span>${esc(highlight.title)}</div>
+                <div class="log__detail">${esc(highlight.detail)}</div>
+            </article>`).join('');
+        return `${sceneHead(3, 'MOMENTS', '被记住的瞬间', '第一道 AC、卡得最久的一题、封存前最后一题——它们不只是数字。')}
+            <div class="logs">${logs}</div>
+            <p class="note">这些瞬间都来自本域窗口内的提交记录；封存后的重测不会改写已发布页面。</p>`;
+    }
+
+    function renderContests(report) {
+        const rows = report.contests.rows.map((row) => `<tr>
+                <td>${esc(row.date)}</td>
+                <td>${esc(row.name)}</td>
+                <td class="num"><span class="${row.rank === report.contests.best ? 'rank-best' : ''}">${row.rank > 0 ? `#${row.rank}` : '—'}</span> / ${row.total || '—'}</td>
+                <td class="num">${esc(row.solved)}</td>
+            </tr>`).join('');
+        return `${sceneHead(4, 'CONTESTS', '本域的比赛', '只统计本域的比赛与最终榜单。')}
+            <div class="stat-grid">
+                ${stat('CONTEST / 参赛', `${fmt(report.contests.count)} 场`)}
+                ${stat('BEST / 最佳名次', report.contests.best > 0 ? `#${report.contests.best}` : '—')}
+                ${stat('AK / AK 次数', `${fmt(report.contests.ak)} 次`)}
+                ${stat('MEDALS / 奖章', `${fmt(report.contests.medals)} 枚`)}
+                ${stat('MASTERY / 掌握度', `+${fmt(report.contests.mastery)}`)}
+            </div>
+            <div class="panel" data-title="CONTEST LOG / 比赛记录">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>DATE</th><th>CONTEST</th><th class="num">RANK</th><th class="num">SOLVED</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="note">表中展示 ${report.contests.rows.length} / ${fmt(report.contests.count)} 场；名次按本域该场比赛的最终榜单。AK 表示该场全部题目通过。</p>`;
+    }
+
+    function renderPortrait(report) {
+        const langRows = report.languages.map((language) => `<div class="lang-row">
+                <span class="lang-row__name">${esc(language.name)}</span>
+                ${bar(language.pct, 16)}
+                <span class="lang-row__val">${pctText(language.pct)}</span>
+            </div>`).join('');
+        const tagRows = report.topTags.map(([name, count]) => `<div class="tag-row">
+                <span class="tag-row__name">${esc(name)}</span>
+                ${bar((count / report.topTags[0][1]) * 100, 16)}
+                <span class="tag-row__val">${fmt(count)}</span>
+            </div>`).join('');
+        const tags = report.badges.map((badge) => `<span class="tag">#${esc(badge)}</span>`).join('');
+        return `${sceneHead(5, 'PORTRAIT', '你的代码画像', '像 neofetch 一样，把这一岁压缩成几行键值对。')}
+            <div class="neofetch">
+                <pre class="ascii-logo" aria-hidden="true">${ASCII_33OJ}</pre>
+                <div class="nf">
+                    <div class="nf__head">${esc(report.user)}@33oj</div>
+                    <div class="nf__rule">────────────────────────────────────────</div>
+                    <div class="nf__grid">
+                        <div class="nf__row"><span class="nf__k">domain</span><span class="nf__v">${esc(report.name)} <span class="dim">(${esc(report.slug)})</span></span></div>
+                        <div class="nf__row"><span class="nf__k">window</span><span class="nf__v">${WINDOW.start} → ${WINDOW.endExclusive}</span></div>
+                        <div class="nf__row"><span class="nf__k">languages</span><span class="nf__v">${esc(report.languages.map((language) => language.name).join(' · '))}</span></div>
+                        <div class="nf__row"><span class="nf__k">peak hour</span><span class="nf__v">${esc(report.peakHourLabel)}</span></div>
+                        <div class="nf__row"><span class="nf__k">longest code</span><span class="nf__v">${fmt(report.longestCode)} 行</span></div>
+                    </div>
+                    <div class="keyword">${esc(report.keyword)}</div>
+                    <div class="tags">${tags}</div>
+                </div>
+            </div>
+            <div class="portrait-panels">
+                <div class="panel" data-title="LANGUAGES / 语言">
+                    <div class="lang-list">${langRows}</div>
+                </div>
+                <div class="panel" data-title="TOP TAGS / 常去板块">
+                    <div class="tag-list">${tagRows}</div>
+                </div>
+                <div class="panel span-2" data-title="HOURS / 你什么时候在">
+                    ${hourlyChart(report.hourly, report.peakHour)}
+                    <div class="hours__axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+                </div>
+            </div>
+            <p class="note">年度关键词取自你的最活跃时段；标签综合时段、主要题目标签、连续天数、AC 率和语言数生成。数字与标签都来自同一份快照。</p>`;
+    }
+
+    function renderCommunity(report) {
+        const community = report.community;
+        return `${sceneHead(6, 'COMMUNITY', '你留下的回声', '除了提交记录，你在本域还留下了这些。')}
+            <div class="stat-grid">
+                ${stat('CHECK-IN / 签到', `${fmt(community.checkin)} 天`)}
+                ${stat('STREAK / 连续签到', `${fmt(community.checkinStreak)} 天`)}
+                ${stat('SOLUTIONS / 题解', `${fmt(community.solutions)} 篇`)}
+                ${stat('DISCUSS / 讨论', `${fmt(community.discussions)} 条`)}
+                ${stat('LIKES / 被赞', `${fmt(community.likes)} 次`)}
+            </div>
+            <div class="echo">
+                <div class="label">ECHO / 留在这里的东西</div>
+                <p style="margin-top:6px;">除了提交记录，你还在本域留下了 ${fmt(community.solutions)} 篇题解、${fmt(community.discussions)} 条讨论；被点了 ${fmt(community.likes)} 个赞。</p>
+                <p class="dim" style="margin-top:6px;">这些数字不会出现在 AC 榜上，但会被后来的人看到。</p>
+            </div>
+            <p class="quote">“${esc(community.quote)}”</p>`;
+    }
+
+    function renderEnding(report) {
+        return `<div class="scene-head">
+                <div class="eyebrow"><span class="idx">[08]</span><span>ENDING</span></div>
+            </div>
+            <div class="ending">
+                <h2 class="ending__title">一阳生</h2>
+                <p class="ending__quote">最长的夜到此为止。明天起，白昼开始变长。</p>
+                <p class="ending__quote">${esc(report.endnote)}</p>
+                <div class="ending__meta">
+                    <div>report&nbsp;&nbsp;${esc(report.reportId)}&nbsp;&nbsp;·&nbsp;&nbsp;checksum 0x${esc(report.checksum)}</div>
+                    <div>seal&nbsp;&nbsp;&nbsp;&nbsp;${esc(WINDOW.cutoff)}&nbsp;&nbsp;·&nbsp;&nbsp;solstice ${WINDOW.solstice}</div>
+                    <div>scope&nbsp;&nbsp;&nbsp;domain=${esc(report.slug)}&nbsp;&nbsp;·&nbsp;&nbsp;user=${esc(report.user)}</div>
+                </div>
+                <div class="ending__actions">
+                    <button class="btn btn--primary" type="button" data-action="share">[S] 生成分享卡</button>
+                    <button class="btn" type="button" data-action="home">[H] 回到封面</button>
+                </div>
+                <div class="eof"><span>EOF</span><span class="cursor" aria-hidden="true"></span></div>
+            </div>`;
+    }
+
+    const SCENES = [
+        {
+            id: 'cover', en: 'COVER', cn: '开场',
+            cmd: (report) => `./annual-report --year ${REPORT_YEAR} --domain ${report.slug}`,
+            render: renderCover,
+        },
+        {
+            id: 'summary', en: 'SUMMARY', cn: '总览',
+            cmd: (report) => `cat ./reports/${REPORT_YEAR}/${report.slug}/summary.txt`,
+            render: renderSummary,
+        },
+        {
+            id: 'trace', en: 'TRACE', cn: '轨迹',
+            cmd: (report) => `cal --heatmap --year ${REPORT_YEAR} --domain ${report.slug}`,
+            render: renderTrace,
+        },
+        {
+            id: 'moments', en: 'MOMENTS', cn: '高光',
+            cmd: (report) => `grep -A1 "AC" ./reports/${REPORT_YEAR}/${report.slug}/moments.log`,
+            render: renderMoments,
+        },
+        {
+            id: 'contests', en: 'CONTESTS', cn: '比赛',
+            cmd: (report) => `cat ./reports/${REPORT_YEAR}/${report.slug}/contests.tsv`,
+            render: renderContests,
+        },
+        {
+            id: 'portrait', en: 'PORTRAIT', cn: '画像',
+            cmd: (report) => `neofetch --style --domain ${report.slug}`,
+            render: renderPortrait,
+        },
+        {
+            id: 'community', en: 'COMMUNITY', cn: '陪伴',
+            cmd: (report) => `tail -n 20 ./reports/${REPORT_YEAR}/${report.slug}/community.log`,
+            render: renderCommunity,
+        },
+        {
+            id: 'ending', en: 'ENDING', cn: '收尾',
+            cmd: (report) => `echo "2027" > ./next  # ${report.slug}`,
+            render: renderEnding,
+        },
+    ];
+
+    /* ==================================================================
+     * 5. DOM 与状态
+     * ================================================================== */
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const params = new URLSearchParams(location.search);
+
+    const stage = $('#stage');
+    const cmdText = $('#cmdText');
+    const progressText = $('#progressText');
+    const domainSelect = $('#domainSelect');
+    const liveStatus = $('#liveStatus');
+    const prevBtn = $('.controls [data-action="prev"]');
+    const nextBtn = $('.controls [data-action="next"]');
+    const shareModal = $('#shareModal');
+    const textModal = $('#textModal');
+    const shareCanvas = $('#shareCanvas');
+    const shareImage = $('#shareImage');
+    const textReport = $('#textReport');
+
+    const requestedDomain = params.get('domain');
+    let currentDomainId = requestedDomain && reports[requestedDomain] ? requestedDomain : DOMAIN_ORDER[0];
+    const requestedScene = Number.parseInt(params.get('scene') || '', 10);
+    let currentScene = Number.isFinite(requestedScene) ? clamp(requestedScene - 1, 0, SCENES.length - 1) : 0;
+
+    const THEME_STORAGE_KEY = 'oi33-annual-theme-v2';
+    const THEMES = ['ubuntu', 'green', 'amber', 'ice'];
+    let savedTheme = null;
+    try {
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch (error) {
+        savedTheme = null;
+    }
+    let currentTheme = THEMES.includes(params.get('theme'))
+        ? params.get('theme')
+        : (THEMES.includes(savedTheme) ? savedTheme : 'ubuntu');
+
+    let openModalEl = null;
+    let lastFocus = null;
+
+    if (params.get('motion') === 'off') document.documentElement.classList.add('motion-off');
+    if (params.get('fx') === 'off') {
+        document.querySelectorAll('.fx').forEach((element) => { element.style.display = 'none'; });
+    }
+
+    const qrImages = {};
+    const qrReady = {};
+    for (const id of DOMAIN_ORDER) {
+        const image = new Image();
+        qrImages[id] = image;
+        qrReady[id] = new Promise((resolve) => {
+            image.onload = () => resolve(true);
+            image.onerror = () => resolve(false);
+            image.src = QR_DATA_URLS[id];
+        });
+    }
+
+
+    /* ==================================================================
+     * 6. 渲染与导航
+     * ================================================================== */
+
+    function announce(message) {
+        if (!liveStatus) return;
+        liveStatus.textContent = '';
+        window.setTimeout(() => { liveStatus.textContent = message; }, 20);
+    }
+
+    function renderReport() {
+        const report = reports[currentDomainId];
+        stage.innerHTML = SCENES.map((scene, index) => {
+            const active = index === currentScene;
+            return `<section class="scene${active ? ' is-active' : ''}" data-scene="${scene.id}" aria-hidden="${active ? 'false' : 'true'}">${scene.render(report)}</section>`;
+        }).join('');
+        updateSceneChrome();
+        document.title = `三三信奥@33OJ · ${report.name} · ${REPORT_YEAR} 冬至年报`;
+        const domainNameEl = document.getElementById('domainName');
+        if (domainNameEl) domainNameEl.textContent = report.name;
+        announce(`当前域：${report.name}，${SCENES[currentScene].cn}`);
+    }
+
+    function updateSceneChrome() {
+        const report = reports[currentDomainId];
+        const scene = SCENES[currentScene];
+        if (cmdText) cmdText.textContent = scene.cmd(report);
+        if (progressText) {
+            const filled = currentScene + 1;
+            const blocks = `${'█'.repeat(filled)}${'░'.repeat(SCENES.length - filled)}`;
+            progressText.innerHTML = `<span class="progress__bar" aria-hidden="true">[${blocks}]</span> <span class="progress__label">${pad2(filled)}/${pad2(SCENES.length)} ${esc(scene.en)}</span>`;
+            progressText.setAttribute('aria-label', `第 ${filled} 幕，共 ${SCENES.length} 幕：${scene.cn}`);
+        }
+        if (prevBtn) prevBtn.disabled = currentScene === 0;
+        if (nextBtn) nextBtn.disabled = currentScene === SCENES.length - 1;
+    }
+
+    function setScene(index, options = {}) {
+        if (index < 0 || index >= SCENES.length) return;
+        const changed = index !== currentScene;
+        currentScene = index;
+        stage.querySelectorAll('.scene').forEach((element, sceneIndex) => {
+            const active = sceneIndex === currentScene;
+            element.classList.toggle('is-active', active);
+            element.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        updateSceneChrome();
+        if (changed && options.scroll !== false) {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+        if (options.announce !== false) {
+            announce(`第 ${currentScene + 1} 幕，共 ${SCENES.length} 幕：${SCENES[currentScene].cn}`);
+        }
+    }
+
+    function setDomain(domainId) {
+        if (!reports[domainId]) return;
+        currentDomainId = domainId;
+        if (domainSelect) domainSelect.value = domainId;
+        renderReport();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        announce(`已切换到域 ${reports[domainId].name}`);
+    }
+
+    function cycleDomain() {
+        const index = DOMAIN_ORDER.indexOf(currentDomainId);
+        setDomain(DOMAIN_ORDER[(index + 1) % DOMAIN_ORDER.length]);
+    }
+
+    function setTheme(theme, persist = true) {
+        if (!THEMES.includes(theme)) theme = 'ubuntu';
+        currentTheme = theme;
+        document.documentElement.dataset.theme = theme;
+        if (persist) {
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, theme);
+            } catch (error) {
+                /* file:// 或隐私模式下 localStorage 可能不可用。 */
+            }
+        }
+    }
+
+    function cycleTheme() {
+        const index = THEMES.indexOf(currentTheme);
+        const next = THEMES[(index + 1) % THEMES.length];
+        setTheme(next);
+        announce(`配色切换为 ${next}`);
+    }
+
+    function populateDomainSelect() {
+        if (!domainSelect) return;
+        domainSelect.innerHTML = DOMAIN_ORDER.map((id) => `<option value="${esc(id)}">${esc(reports[id].name)}</option>`).join('');
+        domainSelect.value = currentDomainId;
+    }
+
+    function installAdminPreviewBanner() {
+        if (!window.__ANNUAL_ADMIN_PREVIEW__) return;
+        const titlebar = document.querySelector('.titlebar');
+        if (!titlebar) return;
+        const banner = document.createElement('div');
+        banner.className = 'admin-live-banner';
+        banner.setAttribute('role', 'status');
+        banner.innerHTML = `<span class="admin-live-banner__dot" aria-hidden="true"></span><span>ADMIN PREVIEW · 实时预览</span><span class="dim">普通用户将在 ${WINDOW.solstice} 后看到</span>`;
+        titlebar.parentNode?.insertBefore(banner, titlebar.nextSibling);
+    }
+
+    /* ==================================================================
+     * 7. 弹窗
+     * ================================================================== */
+
+    function showModal(modal) {
+        if (openModalEl && openModalEl !== modal) hideModal(openModalEl, false);
+        lastFocus = document.activeElement;
+        modal.hidden = false;
+        document.body.classList.add('is-modal');
+        openModalEl = modal;
+        const panel = modal.querySelector('.modal__panel');
+        window.requestAnimationFrame(() => {
+            if (panel) panel.focus();
+        });
+    }
+
+    function hideModal(modal = openModalEl, restoreFocus = true) {
+        if (!modal) return;
+        modal.hidden = true;
+        if (openModalEl === modal) {
+            openModalEl = null;
+            document.body.classList.remove('is-modal');
+            if (restoreFocus && lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+        }
+    }
+
+    function trapFocus(event, modal) {
+        const panel = modal.querySelector('.modal__panel');
+        if (!panel) return;
+        const focusable = Array.from(panel.querySelectorAll([
+            'button:not(:disabled)',
+            '[href]',
+            'input:not(:disabled)',
+            'select:not(:disabled)',
+            'textarea:not(:disabled)',
+            '[tabindex]:not([tabindex="-1"])',
+        ].join(','))).filter((element) => element.offsetParent !== null);
+        if (!focusable.length) {
+            event.preventDefault();
+            panel.focus();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey) {
+            if (document.activeElement === first || document.activeElement === panel) {
+                event.preventDefault();
+                last.focus();
+            }
+        } else if (document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
+
+    function openTextModal() {
+        const report = reports[currentDomainId];
+        if (textReport) textReport.textContent = buildTextReport(report);
+        showModal(textModal);
+    }
+
+    async function openShareModal() {
+        const report = reports[currentDomainId];
+        try {
+            await renderShareCard(report);
+            if (shareImage && shareCanvas) {
+                shareImage.src = shareCanvas.toDataURL('image/png');
+                shareImage.alt = `2026 冬至年报分享卡 · ${report.name} · ${report.user}`;
+            }
+        } catch (error) {
+            console.error('share card render failed', error);
+        }
+        showModal(shareModal);
+    }
+
+    function buildTextReport(report) {
+        const lines = [];
+        lines.push('三三信奥@33OJ // 2026 冬至年报');
+        lines.push(`domain : ${report.name} (${report.slug})`);
+        lines.push(`user   : ${report.user}  (与 33OJ 相识 ${report.platformDays} 天)`);
+        lines.push(`window : ${WINDOW.start} 00:00 → ${WINDOW.endExclusive} 00:00 (Asia/Shanghai)`);
+        lines.push(`seal   : ${WINDOW.cutoff}  ·  solstice ${WINDOW.solstice}`);
+        lines.push(`report : ${report.reportId}  ·  checksum 0x${report.checksum}`);
+        lines.push('');
+        lines.push('[ SUMMARY ]');
+        lines.push(`提交 ${fmt(report.submissions)} · 通过 ${fmt(report.accepted)} · AC 率 ${pctText(report.acRate * 100)}`);
+        lines.push(`AC 题数 ${fmt(report.solved)} · 活跃 ${fmt(report.activeDays)} 天 · 最长连续 ${fmt(report.maxStreak)} 天`);
+        lines.push(`域内分位 前 ${report.percentile.toFixed(1)}% · 超过 ${(100 - report.percentile).toFixed(1)}% 活跃用户 · 基数 ${fmt(report.activeUsers)}`);
+        lines.push('');
+        lines.push('[ TRACE ]');
+        lines.push(`活跃天数 ${fmt(report.activeDays)} · 最长连续 ${fmt(report.maxStreak)} · 最活跃时段 ${report.peakHourLabel} · 最晚提交 ${report.latestSubmit}`);
+        lines.push('');
+        lines.push('[ MOMENTS ]');
+        for (const highlight of report.highlights) {
+            lines.push(`${highlight.date}  ${highlight.pid} ${highlight.title}  — ${highlight.detail}`);
+        }
+        lines.push('');
+        lines.push('[ CONTESTS ]');
+        lines.push(`参赛 ${report.contests.count} 场 · 最佳 #${report.contests.best} · AK ${report.contests.ak} 次 · 奖章 ${report.contests.medals} 枚 · 掌握度 +${report.contests.mastery}`);
+        for (const row of report.contests.rows) {
+            lines.push(`${row.date}  ${row.name}  #${row.rank}/${row.total}  ${row.solved}`);
+        }
+        lines.push('');
+        lines.push('[ PORTRAIT ]');
+        lines.push(`语言 ${report.languages.map((language) => `${language.name} ${pctText(language.pct)}`).join(' / ')}`);
+        lines.push(`常去板块 ${report.topTags.map(([name, count]) => `${name} ${count}`).join(' / ')}`);
+        lines.push(`年度关键词 ${report.keyword} · ${report.badges.map((badge) => `#${badge}`).join(' ')}`);
+        lines.push('');
+        lines.push('[ COMMUNITY ]');
+        lines.push(`签到 ${report.community.checkin} 天 · 连续 ${report.community.checkinStreak} 天 · 题解 ${report.community.solutions} 篇 · 讨论 ${report.community.discussions} 条 · 被赞 ${report.community.likes} 次`);
+        lines.push(`“${report.community.quote}”`);
+        lines.push('');
+        lines.push('EOF');
+        return lines.join('\n');
+    }
+
+    /* ==================================================================
+     * 8. 分享卡（Canvas）
+     * ================================================================== */
+
+    const CANVAS_FONT = '"JetBrains Mono", "Cascadia Mono", Menlo, Consolas, "Noto Sans Mono CJK SC", "Sarasa Mono SC", "PingFang SC", "Microsoft YaHei", monospace';
+
+    function canvasFont(size, weight = 500) {
+        return `${weight} ${size}px ${CANVAS_FONT}`;
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        let line = '';
+        let cursorY = y;
+        for (const char of text) {
+            const test = line + char;
+            if (ctx.measureText(test).width > maxWidth && line) {
+                ctx.fillText(line, x, cursorY);
+                line = char;
+                cursorY += lineHeight;
+            } else {
+                line = test;
+            }
+        }
+        if (line) ctx.fillText(line, x, cursorY);
+        return cursorY;
+    }
+
+    async function renderShareCard(report) {
+        if (!shareCanvas) return;
+        const ctx = shareCanvas.getContext('2d');
+        if (!ctx) return;
+        const W = shareCanvas.width;
+        const H = shareCanvas.height;
+        const styles = getComputedStyle(document.documentElement);
+        const colors = {
+            bg: styles.getPropertyValue('--bg').trim(),
+            fg: styles.getPropertyValue('--fg').trim(),
+            soft: styles.getPropertyValue('--fg-soft').trim(),
+            dim: styles.getPropertyValue('--dim').trim(),
+            accent: styles.getPropertyValue('--accent').trim(),
+            accentRgb: styles.getPropertyValue('--accent-rgb').trim(),
+            brand: styles.getPropertyValue('--brand').trim(),
+            line: styles.getPropertyValue('--line').trim(),
+            lineStrong: styles.getPropertyValue('--line-2').trim(),
+        };
+
+        try {
+            await document.fonts.ready;
+        } catch (error) {
+            /* 字体加载失败时使用系统 fallback。 */
+        }
+        await qrReady[report.slug];
+
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = 'left';
+        ctx.lineWidth = 2;
+
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const topGlow = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, H * 0.7);
+        topGlow.addColorStop(0, `rgba(${colors.accentRgb}, .09)`);
+        topGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = topGlow;
+        ctx.fillRect(0, 0, W, H);
+
+        const heroGlow = ctx.createRadialGradient(220, 610, 0, 220, 610, 430);
+        heroGlow.addColorStop(0, `rgba(${colors.accentRgb}, .14)`);
+        heroGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = heroGlow;
+        ctx.fillRect(0, 320, 720, 620);
+
+        ctx.save();
+        ctx.globalAlpha = .10;
+        ctx.fillStyle = '#000';
+        for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1);
+        ctx.restore();
+
+        ctx.strokeStyle = colors.line;
+        ctx.strokeRect(30, 30, W - 60, H - 60);
+        ctx.strokeStyle = colors.lineStrong;
+        ctx.strokeRect(40, 40, W - 80, H - 80);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = colors.brand;
+        ctx.font = canvasFont(42, 700);
+        ctx.fillText('三三信奥@33OJ', 64, 122);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(38, 500);
+        ctx.fillText(String(REPORT_YEAR), W - 64, 122);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(22, 500);
+        ctx.fillText('WINTER SOLSTICE REPORT', 64, 166);
+
+        ctx.fillStyle = colors.fg;
+        ctx.font = canvasFont(104, 700);
+        ctx.fillText('冬至年报', 64, 286);
+
+        ctx.strokeStyle = colors.line;
+        ctx.beginPath();
+        ctx.moveTo(64, 322);
+        ctx.lineTo(W - 64, 322);
+        ctx.stroke();
+
+        ctx.fillStyle = colors.fg;
+        ctx.font = canvasFont(42, 600);
+        ctx.fillText(report.user, 64, 384);
+        const userWidth = ctx.measureText(report.user).width;
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(30, 500);
+        ctx.fillText('@ 33oj', 64 + userWidth + 12, 384);
+
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(26, 500);
+        ctx.fillText(`${report.name}  ·  ${WINDOW.start} → ${WINDOW.endExclusive}`, 64, 428);
+
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(24, 500);
+        ctx.fillText('SOLVED / AC 题数', 64, 508);
+
+        ctx.fillStyle = colors.accent;
+        ctx.font = canvasFont(190, 700);
+        ctx.fillText(fmt(report.solved), 64, 700);
+
+        ctx.fillStyle = colors.soft;
+        ctx.font = canvasFont(26, 500);
+        ctx.fillText('道不同的题，在这一岁里被点亮。', 64, 746);
+
+        ctx.fillStyle = colors.fg;
+        ctx.font = canvasFont(62, 700);
+        ctx.fillText(pctText(report.acRate * 100), 620, 596);
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(22, 500);
+        ctx.fillText('AC RATE / 通过率', 620, 634);
+
+        ctx.fillStyle = colors.fg;
+        ctx.font = canvasFont(62, 700);
+        ctx.fillText(fmt(report.submissions), 620, 716);
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(22, 500);
+        ctx.fillText('SUBMIT / 提交', 620, 754);
+
+        ctx.strokeStyle = colors.line;
+        ctx.beginPath();
+        ctx.moveTo(64, 830);
+        ctx.lineTo(W - 64, 830);
+        ctx.stroke();
+
+        const miniStats = [
+            [`${fmt(report.activeDays)} 天`, 'ACTIVE / 活跃'],
+            [`${fmt(report.maxStreak)} 天`, 'STREAK / 最长连续'],
+            [`前 ${report.percentile.toFixed(1)}%`, 'PERCENTILE / 域内分位'],
+        ];
+        const miniX = [64, 404, 744];
+        miniStats.forEach(([value, label], index) => {
+            ctx.fillStyle = colors.fg;
+            ctx.font = canvasFont(40, 600);
+            ctx.fillText(value, miniX[index], 902);
+            ctx.fillStyle = colors.dim;
+            ctx.font = canvasFont(21, 500);
+            ctx.fillText(label, miniX[index], 940);
+        });
+
+        ctx.fillStyle = `rgba(${colors.accentRgb}, .04)`;
+        ctx.fillRect(64, 976, 430, 126);
+        ctx.strokeStyle = colors.lineStrong;
+        ctx.strokeRect(64, 976, 430, 126);
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(22, 500);
+        ctx.fillText('KEYWORD', 88, 1020);
+        ctx.fillStyle = colors.accent;
+        ctx.font = canvasFont(70, 700);
+        ctx.fillText(report.keyword, 88, 1092);
+
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(26, 500);
+        ctx.fillText(report.badges.slice(0, 4).map((badge) => `#${badge}`).join('   '), 64, 1142);
+
+        ctx.fillStyle = colors.soft;
+        ctx.font = canvasFont(32, 500);
+        wrapCanvasText(ctx, report.motto, 64, 1200, 640, 44);
+
+        const qrSize = 264;
+        const qrX = W - 64 - qrSize - 8;
+        const qrY = 964;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16);
+        const qr = qrImages[report.slug];
+        if (qr && qr.complete && qr.naturalWidth) {
+            ctx.drawImage(qr, qrX, qrY, qrSize, qrSize);
+        } else {
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+            ctx.fillStyle = '#000000';
+            ctx.font = canvasFont(30, 700);
+            ctx.textAlign = 'center';
+            ctx.fillText('33OJ', qrX + qrSize / 2, qrY + qrSize / 2);
+            ctx.textAlign = 'left';
+        }
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(22, 500);
+        ctx.textAlign = 'center';
+        ctx.fillText('扫码打开我的年报', qrX + qrSize / 2, 1268);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = colors.dim;
+        ctx.font = canvasFont(22, 500);
+        ctx.textAlign = 'right';
+        ctx.fillText(`33OJ / ${REPORT_YEAR}`, W - 64, 1290);
+        ctx.textAlign = 'left';
+
+        ctx.restore();
+    }
+
+    function downloadShare() {
+        if (!shareCanvas) return;
+        shareCanvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = `33oj-${REPORT_YEAR}-${reports[currentDomainId].slug}.png`;
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+        }, 'image/png');
+    }
+
+    /* ==================================================================
+     * 9. 事件
+     * ================================================================== */
+
+    if (domainSelect) {
+        domainSelect.addEventListener('change', () => {
+            setDomain(domainSelect.value);
+        });
+    }
+
+    document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+
+        const closeElement = target.closest('[data-close]');
+        if (closeElement) {
+            const modal = closeElement.closest('.modal');
+            if (modal) hideModal(modal);
+            return;
+        }
+
+        const actionElement = target.closest('[data-action]');
+        if (!actionElement) return;
+        const action = actionElement.getAttribute('data-action');
+
+        if (action === 'prev') setScene(currentScene - 1);
+        else if (action === 'next') setScene(currentScene + 1);
+        else if (action === 'share') openShareModal();
+        else if (action === 'theme') cycleTheme();
+        else if (action === 'text') openTextModal();
+        else if (action === 'home') setScene(0);
+        else if (action === 'download-share') downloadShare();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+
+        if (openModalEl) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                hideModal(openModalEl);
+                return;
+            }
+            if (event.key === 'Tab') {
+                trapFocus(event, openModalEl);
+                return;
+            }
+            return;
+        }
+
+        const target = event.target instanceof Element ? event.target : null;
+        const tagName = target ? target.tagName : '';
+        if (tagName === 'INPUT' || tagName === 'TEXTAREA' || tagName === 'SELECT') return;
+
+        const key = event.key;
+        const lower = key.toLowerCase();
+        const interactive = target ? target.closest('button, a, select, input, textarea') : null;
+
+        if (key === 'ArrowLeft') {
+            event.preventDefault();
+            setScene(currentScene - 1);
+        } else if (key === 'ArrowRight') {
+            event.preventDefault();
+            setScene(currentScene + 1);
+        } else if (key === 'Enter') {
+            if (interactive) return;
+            event.preventDefault();
+            if (currentScene < SCENES.length - 1) setScene(currentScene + 1);
+        } else if (lower === 's') {
+            event.preventDefault();
+            openShareModal();
+        } else if (lower === 't') {
+            event.preventDefault();
+            cycleTheme();
+        } else if (lower === 'm') {
+            event.preventDefault();
+            openTextModal();
+        } else if (lower === 'h') {
+            event.preventDefault();
+            setScene(0);
+        }
+    });
+
+    /* ==================================================================
+     * 10. 启动
+     * ================================================================== */
+
+    populateDomainSelect();
+    setTheme(currentTheme, false);
+    installAdminPreviewBanner();
+    renderReport();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (params.get('share') === '1') {
+        openShareModal();
+    } else if (params.get('text') === '1') {
+        openTextModal();
+    }
+})();
+
+    </script>
+</body>
+</html>

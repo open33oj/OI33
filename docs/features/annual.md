@@ -1,0 +1,34 @@
+# 冬至年报
+
+入口：`/oi33/annual`（当前域）。年报永远是**当前登录用户 + 当前 Hydro 域**，不能通过 URL 查看他人。
+
+## 访问规则
+
+- 管理员（Hydro 系统管理员或 OI33 `realname_flag >= 2`）不受冬至时间限制，数据按当前时间实时聚合，页面显示 `ADMIN PREVIEW · 实时预览`。
+- 普通用户（含未登录）在 `2026-12-22 04:50` 前看到 LOCKED 倒计时页。
+- 解锁后普通用户可查看；未登录用户跳转登录。
+- 没有演示用户或模拟数据。
+
+## 数据口径
+
+- 窗口：`2025-12-21 00:00 → 2026-12-22 00:00`（Asia/Shanghai），排除 `pretest`。
+- 提交/AC/活跃天数/最长连续/年度 AC 题数/热力图：`record` 集合。
+- 语言分布、高光、题目信息：`record` + `ProblemModel`。
+- 年度最高时段：按 Asia/Shanghai 小时聚合。
+- 本域分位：年度 AC 题数在窗口内活跃用户中的相对位置；`activeUsers` 为窗口内有提交的用户数。
+- 比赛：`document`（contest）+ `document.status`（attend）+ 规则榜单；奖章/算法掌握来自 OI33 用户数据。
+- 社区：`oi33_log` 签到、`document` 题解/讨论、`oi33_meow_post`/`oi33_meow_like`。
+- 页面由 `handler/annual.ts` 调用 `model/annual.ts` 聚合；结构化数据通过 `window.__ANNUAL_REPORTS__` 注入。
+- 分享卡二维码读取 `SystemModel.get('server.url')`，目标是当前域的年报路由；未配置时退回请求 host。
+
+## 文件
+
+- 聚合：`model/annual.ts`
+- 路由/注入：`handler/annual.ts`
+- 页面模板（构建后随插件分发）：`data/annual-report.html`
+- 前端模板源码与构建脚本在 Hydro 工作区的 `demo/annual-report/`（`src/template.html`、`src/style.css`、`src/app.js`、`src/build.js`），不随 OI33 插件仓库分发。
+
+## 边界
+
+- 当前没有独立快照表；解锁后的普通用户读取的是固定年度窗口上的实时数据。
+- 管理员只看自己的年报；如需查看任意用户，需要另加 `?uid=` 权限校验。
