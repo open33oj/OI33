@@ -1,6 +1,7 @@
 import { Context, UserModel } from 'hydrooj';
 import { createHash } from 'crypto';
 import { oi33Model } from '../../model';
+import { attachAssetLevels } from '../utils';
 
 // (e) Bearer token auth — Hydro v5 uses event-based handler lifecycle;
 // 'handler/before' is fired after prepare() but before get()/post().
@@ -94,12 +95,24 @@ export function applyTokenPatches(ctx: Context) {
 
         const domainId = h.context?.HydroContext?.domain?._id
             || h.domain?._id || h.args?.domainId || 'system';
-        const tokenDoc = await verifyBearerToken(auth, domainId);
+        // Hydro 5.1.5 no longer lets query/body override the merged domainId.
+        // The daily API deliberately publishes into an explicitly named target
+        // domain, so use that target for the token's domain check and user
+        // lookup; otherwise a token restricted to a non-system domain would be
+        // rejected before the handler can validate the target.
+        let tokenDomainId = domainId;
+        if (typeof h.request.path === 'string' && h.request.path.startsWith('/oi33/api/daily/')) {
+            const method = String(h.request.method || '').toLowerCase();
+            const source = method === 'get' ? h.request.query : h.request.body;
+            const target = source?.domainId;
+            if (typeof target === 'string' && target.trim()) tokenDomainId = target.trim();
+        }
+        const tokenDoc = await verifyBearerToken(auth, tokenDomainId);
         if (!tokenDoc) throw new Error('Invalid or expired token');
 
         // Load the token owner with the REAL domain id, otherwise dudoc/perm
         // come from domain '' and domain-level checkPerm/domain_join breaks.
-        const udoc = await UserModel.getById(domainId, tokenDoc.uid);
+        const udoc = await UserModel.getById(tokenDomainId, tokenDoc.uid);
         if (!udoc) throw new Error('Invalid token user');
 
         const scopes = Array.isArray(tokenDoc.scopes) && tokenDoc.scopes.length
@@ -126,6 +139,9 @@ export function applyTokenPatches(ctx: Context) {
         if (h.user?._id) {
             const oi33 = (await oi33Model.getUserDataByUids([h.user._id]))[h.user._id];
             oi33Model.mergeOi33Fields(h.user, oi33);
+            if (h.user.oi33_asset_level === undefined) {
+                await attachAssetLevels([h.user], { [h.user._id]: oi33 }, [h.user._id]);
+            }
         }
     });
 }

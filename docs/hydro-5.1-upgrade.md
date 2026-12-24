@@ -1,12 +1,34 @@
-# Hydro 5.1.0 升级适配记录（OI33）
+# Hydro 5.1.x 升级适配记录（OI33）
 
-> 状态：**已完成**（2026-11-26）。目标：OI33 同时兼容 **Hydro 5.0.x** 与 **5.1.0**
-> （UI 4.58 / 4.59），5.1 的题面 `problem.statement`、多题面编辑器、组队参赛全部接入，
-> 5.0 下自动走旧逻辑。
+> 状态：**已完成**（2026-11-26；2026-12-24 追加 5.1.5）。目标：OI33 同时兼容
+> **Hydro 5.0.x、5.1.0 与 5.1.5**（UI 4.58 / 4.59），5.1 的题面 `problem.statement`、
+> 多题面编辑器、组队参赛全部接入，5.0 下自动走旧逻辑。
 >
 > 运行时判定全部用「能力检测 / 上下文变量是否存在」，不解析版本号：
 > 5.1 的 handler 会注入 `statementsJSON`、`statements`、`stmtLangs`、`allowTeam`、
 > `ContestModel.getTeamVid` 等，5.0 没有，模板与代码据此分支。
+
+## 5.1.5 追加适配（2026-12-24）
+
+- `templates/partials/scoreboard.html`：同步 5.1.5 对非 record 列 `column.value` 的
+  `escape`（XSS 修复）。OI33 覆盖模板不能落后于核心。
+- `templates/record_main.html`、`templates/problem_detail.html`：`socketUrl` /
+  `pretestConnUrl` 改用 `d/<domain>/record-conn?...`，适配 5.1.5 的 `domainId` 注入顺序。
+- `handler/ai/summary.ts`：`Ai33SummaryHandler.post` / `Ai33SummaryBatchHandler.post`
+  改用 `@post('domainId')`；5.1.5 不再允许 query/body 覆盖合并后的 `domainId`，这两个
+  管理操作用表单 body 指定目标域。
+- `handler/patches/token.ts`：5.1.5 的 `h.args.domainId` 恒为当前请求域；daily API
+  路径改用请求 body/query 里的目标域做 Token 校验和 `UserModel.getById`，避免受限
+  Token 在根路径调用时被提前拒绝。
+- 以上改动在 5.1.0 和 5.1.5（UI 4.59.2）依赖下均通过 `npm run check`。
+
+### 同轮附带修复
+
+- 首页第一张卡片不再强制居中：删除 `templates/partials/oi33-content.css` 中
+  `.section__body` / `td` / `td p` 的 `text-align: center` / `justify-content: center`。
+- 全站 LV 统一按资产计算：新增 `model/asset-valuation.ts`，在用户列表、资料页、记录页、
+  WebSocket 记录行等加载路径附加 `oi33_asset_level`；`components/user.html` 和
+  `components/oi33_user.html` 不再回退到 Hydro 的 `udoc.level`。
 
 ## 修复清单
 

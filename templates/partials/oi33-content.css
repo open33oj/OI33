@@ -231,7 +231,6 @@ html.oi33-shell.page--homepage #panel .main > .row > .columns:first-child > .sec
   position: relative;
   z-index: 1;
   padding: clamp(30px, 5vw, 54px) clamp(18px, 4vw, 44px) clamp(26px, 4vw, 42px);
-  text-align: center;
 }
 
 
@@ -245,13 +244,11 @@ html.oi33-shell.page--homepage #panel .main > .row > .columns:first-child > .sec
 html.oi33-shell.page--homepage #panel .main > .row > .columns:first-child > .section:first-child td {
   padding: 0;
   border: 0;
-  text-align: center;
 }
 
 html.oi33-shell.page--homepage #panel .main > .row > .columns:first-child > .section:first-child td p {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 8px;
   margin: 8px 0 0;
   font-size: 0;

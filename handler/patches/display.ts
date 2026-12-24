@@ -3,6 +3,7 @@ import { ProblemSolutionHandler, ProblemSolutionRawHandler } from 'hydrooj/src/h
 import { RecordMainConnectionHandler } from 'hydrooj/src/handler/record';
 import { oi33Model } from '../../model';
 import { cloneUserForDisplay } from './shared';
+import { attachAssetLevels } from '../utils';
 
 // Responses that bypass the UserModel patches (raw aggregations, websocket
 // pushes) still have to be anonymized / masked before they reach the client.
@@ -131,6 +132,7 @@ export function applyDisplayPatches(ctx: Context) {
             if (!viewerIsAdmin) udoc.realname_name = '';
             oi33Model.anonymizeOi33Identity(udoc);
         }
+        await attachAssetLevels(udocs, oi33Dict);
     });
 
     // RecordListHandler and its WebSocket connection render rows through
@@ -160,6 +162,7 @@ export function applyDisplayPatches(ctx: Context) {
             oi33Model.anonymizeOi33Identity(udoc);
             udict[uid] = udoc;
         }
+        await attachAssetLevels(udict, oi33Dict, uids);
     });
 
     // WebSocket connections do not pass through the normal HTTP user layer.
@@ -184,6 +187,14 @@ export function applyDisplayPatches(ctx: Context) {
                 oi33Model.anonymizeOi33Identity(owner);
                 body = { ...body, udoc: owner };
             }
+            const levelTargets: Record<number, any> = {};
+            if (viewerUid && this.user) levelTargets[viewerUid] = this.user;
+            if (ownerUid && body?.udoc) levelTargets[ownerUid] = body.udoc;
+            await attachAssetLevels(
+                levelTargets,
+                oi33Dict,
+                Object.keys(levelTargets).map(Number),
+            );
         }
         return origRecordConnectionRender.call(
             this,

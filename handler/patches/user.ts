@@ -1,6 +1,7 @@
 import { Context, UserModel, avatar } from 'hydrooj';
 import { oi33Model } from '../../model';
 import { cloneUserForDisplay } from './shared';
+import { attachAssetLevels } from '../utils';
 
 // UserModel.getList / getListForRender / getById and User.prototype.private:
 // merge oi33_user fields into every user object that reaches a template or the
@@ -22,6 +23,7 @@ export function applyUserPatches(ctx: Context) {
             oi33Model.mergeOi33Fields(u, oi33);
             oi33Model.anonymizeOi33Identity(u);
         }
+        await attachAssetLevels(udict, oi33Dict, uids);
         return udict;
     };
 
@@ -52,6 +54,7 @@ export function applyUserPatches(ctx: Context) {
                 value: (u as any).realname_name || '',
             });
         }
+        await attachAssetLevels(udict, oi33Dict, uids);
         return udict;
     };
 
@@ -65,6 +68,7 @@ export function applyUserPatches(ctx: Context) {
         const oi33 = (await oi33Model.getUserDataByUids([_id]))[_id];
         oi33Model.mergeOi33Fields(udoc, oi33);
         oi33Model.anonymizeOi33Identity(udoc);
+        await attachAssetLevels([udoc], { [_id]: oi33 }, [_id]);
         return udoc;
     };
 
@@ -86,6 +90,9 @@ export function applyUserPatches(ctx: Context) {
             if (Number.isFinite(Number(uid))) {
                 const oi33 = (await oi33Model.getUserDataByUids([Number(uid)]))[Number(uid)];
                 oi33Model.mergeOi33Fields(user, oi33);
+                if (user.oi33_asset_level === undefined) {
+                    await attachAssetLevels([user], { [Number(uid)]: oi33 }, [Number(uid)]);
+                }
             }
             return user;
         };

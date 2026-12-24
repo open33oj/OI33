@@ -1,5 +1,6 @@
 import { ForbiddenError, UserModel } from 'hydrooj';
 import { oi33Model } from '../model';
+import { getAssetLevels } from '../model/asset-valuation';
 
 export async function checkUserFlag(uid: number): Promise<number> {
     const oi33 = (await oi33Model.getUserDataByUids([uid]))[uid];
@@ -20,6 +21,43 @@ export async function checkOi33Executive(uid: number): Promise<number> {
     const flag = await checkUserFlag(uid);
     if (flag < 3) throw new ForbiddenError('仅行政管理员可以使用此功能。');
     return flag;
+}
+
+/**
+ * Attach the asset-based LV to user docs that are about to be rendered.
+ * The ranking page computes the same value via `computeAssetStats`; keeping
+ * this in one helper means every user list, profile and WebSocket row shows
+ * the same LV. Balances come from the already-loaded `oi33_user` documents, so
+ * only one medal query is added per batch.
+ */
+export async function attachAssetLevels(
+    targets: Record<number, any> | any[],
+    oi33Dict: Record<number, any>,
+    uids?: number[],
+): Promise<void> {
+    try {
+        const udict: Record<number, any> = Array.isArray(targets)
+            ? Object.fromEntries(targets.filter(Boolean).map((u) => [Number(u._id), u]))
+            : targets;
+        const ids = (uids || Object.keys(udict).map(Number))
+            .filter((uid) => Number.isFinite(uid));
+        if (!ids.length) return;
+        const balances: Record<number, { cat_food: number; cat_can: number }> = {};
+        for (const uid of ids) {
+            const oi33 = oi33Dict[uid];
+            balances[uid] = {
+                cat_food: Number(oi33?.cat_food) || 0,
+                cat_can: Number(oi33?.cat_can) || 0,
+            };
+        }
+        const levels = await getAssetLevels(ids, balances);
+        for (const uid of ids) {
+            const udoc = udict[uid];
+            if (udoc) udoc.oi33_asset_level = levels[uid] ?? 0;
+        }
+    } catch (e) {
+        console.error('[oi33] failed to attach asset levels:', e);
+    }
 }
 
 // The one place that turns a list of uids into renderable user docs: core

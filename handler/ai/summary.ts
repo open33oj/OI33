@@ -1,5 +1,5 @@
 import {
-    ConnectionHandler, DocumentModel, Handler, NotFoundError, Types, ValidationError, param, query,
+    ConnectionHandler, DocumentModel, Handler, NotFoundError, Types, ValidationError, param, post, query,
 } from 'hydrooj';
 import { oi33Model } from '../../model';
 import { AI_MAX_TOKENS, aiChat, aiChatStream, aiResolveChatConfig } from '../../model/ai';
@@ -143,7 +143,7 @@ export class Ai33SummaryHandler extends Handler {
     }
 
     @param('action', Types.String)
-    @param('domainId', Types.String, true)
+    @post('domainId', Types.String, true)
     @param('pid', Types.ProblemId)
     async post(_d: string, action: string, domainId = 'system', pid: number | string) {
         await checkOi33Admin(this.user._id);
@@ -275,7 +275,7 @@ export class Ai33SummaryBatchHandler extends Handler {
 
     @param('start', Types.String)
     @param('end', Types.String)
-    @param('domainId', Types.String, true)
+    @post('domainId', Types.String, true)
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     async post(_d: any, start: string, end: string, domainId = 'system') {
         await checkOi33Admin(this.user._id);
