@@ -595,16 +595,6 @@ pre {
     to { opacity: 1; transform: none; }
 }
 
-.ascii-year {
-    margin: 0 0 14px;
-    color: var(--accent);
-    font-size: clamp(8px, 1.15vw, 14px);
-    line-height: 1.05;
-    white-space: pre;
-    overflow-x: auto;
-    text-shadow: 0 0 20px rgba(var(--accent-rgb), .28);
-}
-
 .cover-kicker {
     margin: 0 0 12px;
     color: var(--dim);
@@ -1097,20 +1087,8 @@ pre {
 
 .neofetch {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-    gap: 26px;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 2px;
-}
-
-.ascii-logo {
-    margin: 0;
-    overflow-x: auto;
-    color: var(--brand);
-    font-size: clamp(8px, .95vw, 12px);
-    line-height: 1.06;
-    white-space: pre;
-    text-shadow: 0 0 18px rgba(var(--brand-rgb), .24);
 }
 
 .nf {
@@ -1541,14 +1519,6 @@ pre {
         display: none;
     }
 
-    .ascii-year {
-        font-size: 9px;
-    }
-
-    .ascii-logo {
-        font-size: 9px;
-    }
-
     .cover-title {
         font-size: 2.7rem;
     }
@@ -1666,7 +1636,7 @@ html.motion-off *::after {
     'use strict';
 
     /* ==================================================================
-     * 0. 常量与 ASCII 字
+     * 0. 常量
      * ================================================================== */
 
     const REPORT_YEAR = 2026;
@@ -1677,25 +1647,6 @@ html.motion-off *::after {
         solstice: '2026-12-22 04:50',
     };
 
-    // Generated with: npx figlet -f "ANSI Shadow" 2026
-    const ASCII_2026 = [
-        "██████╗  ██████╗ ██████╗  ██████╗",
-        "╚════██╗██╔═████╗╚════██╗██╔════╝",
-        " █████╔╝██║██╔██║ █████╔╝███████╗",
-        "██╔═══╝ ████╔╝██║██╔═══╝ ██╔═══██╗",
-        "███████╗╚██████╔╝███████╗╚██████╔╝",
-        "╚══════╝ ╚═════╝ ╚══════╝ ╚═════╝",
-    ].join('\n');
-
-    // Generated with: npx figlet -f "ANSI Shadow" 33OJ
-    const ASCII_33OJ = [
-        "██████╗ ██████╗  ██████╗      ██╗",
-        "╚════██╗╚════██╗██╔═══██╗     ██║",
-        " █████╔╝ █████╔╝██║   ██║     ██║",
-        " ╚═══██╗ ╚═══██╗██║   ██║██   ██║",
-        "██████╔╝██████╔╝╚██████╔╝╚█████╔╝",
-        "╚═════╝ ╚═════╝  ╚═════╝  ╚════╝",
-    ].join('\n');
     const QR_DATA_URLS = window.__ANNUAL_QR_URLS__ || {};
 
     /* ==================================================================
@@ -1859,7 +1810,6 @@ html.motion-off *::after {
                 <div><span class="ok">[ OK ]</span> sync judge results ..... ${fmt(report.accepted)} AC</div>
                 <div><span class="ok">[ OK ]</span> window end ............ ${esc(WINDOW.cutoff)}</div>
             </div>
-            <pre class="ascii-year" aria-hidden="true">${ASCII_2026}</pre>
             <div class="cover-kicker"><span class="brand-inline">三三信奥@33OJ</span> // ANNUAL REPORT</div>
             <h1 class="cover-title">2026 年报</h1>
             <p class="cover-motto">${esc(report.motto)}</p>
@@ -1874,7 +1824,7 @@ html.motion-off *::after {
     }
 
     function renderSummary(report) {
-        const beat = 100 - report.percentile;
+        const beat = report.beatPercent ?? (100 - report.percentile);
         return `${sceneHead(1, 'SUMMARY', '这一岁，你留下的数字', `${report.name} 口径 · ${WINDOW.start} → ${WINDOW.endExclusive}`)}
             <p class="lede">这一岁，你在 <strong>${esc(report.name)}</strong> 提交了 <strong>${fmt(report.submissions)}</strong> 次，点亮 <strong>${fmt(report.solved)}</strong> 道题；最长连续 <strong>${fmt(report.maxStreak)}</strong> 天，<strong>${esc(report.peakHourLabel)}</strong> 是你的主场。</p>
             <div class="overview">
@@ -1897,7 +1847,7 @@ html.motion-off *::after {
                     ${bar(beat, 24)}
                     <span class="dim">超过 ${beat.toFixed(1)}% 的域内活跃用户</span>
                 </div>
-                <p class="note">按本域 ${REPORT_YEAR} 年度 AC 题数统计，基数为 ${fmt(report.activeUsers)} 名活跃用户。</p>
+                <p class="note">按本域 ${REPORT_YEAR} 年度 AC 题数统计，基数为 ${fmt(report.activeUsers)} 名活跃用户；TOP 按并列名次，超过比例只计 AC 题数严格更少的用户。</p>
             </div>
             <p class="note">统计截止时间 ${esc(WINDOW.cutoff)}。页面上的数字来自同一次统计；本域之外的记录不会进入这份年报。</p>`;
     }
@@ -1960,7 +1910,7 @@ html.motion-off *::after {
                     </table>
                 </div>
             </div>
-            <p class="note">表中展示 ${report.contests.rows.length} / ${fmt(report.contests.count)} 场；名次按本域该场比赛的最终榜单。AK 表示该场全部题目通过。作业不计入；年度奖章、算法掌握为 33OJ 全站数据。</p>`;
+            <p class="note">表中展示 ${report.contests.rows.length} / ${fmt(report.contests.count)} 场；名次按本域该场比赛的最终榜单。AK 表示该场全部题目通过。作业不计入；年度奖章按窗口内获得时间、算法掌握按窗口内最后更新为熟练的知识点统计，均为 33OJ 全站数据。</p>`;
     }
 
     function renderPortrait(report) {
@@ -1977,7 +1927,6 @@ html.motion-off *::after {
         const tags = report.badges.map((badge) => `<span class="tag">#${esc(badge)}</span>`).join('');
         return `${sceneHead(5, 'PORTRAIT', '你的代码画像', '像 neofetch 一样，把这一岁压缩成几行键值对。')}
             <div class="neofetch">
-                <pre class="ascii-logo" aria-hidden="true">${ASCII_33OJ}</pre>
                 <div class="nf">
                     <div class="nf__head">${esc(report.user)}@33oj</div>
                     <div class="nf__rule">────────────────────────────────────────</div>
@@ -2023,7 +1972,7 @@ html.motion-off *::after {
                 <p class="dim" style="margin-top:6px;">这些数字不会出现在 AC 榜上，但会被后来的人看到。</p>
             </div>
             <p class="quote">“${esc(community.quote)}”</p>
-            <p class="note">签到、被赞为 33OJ 全站数据；题解、讨论按当前域统计。</p>`;
+            <p class="note">签到、被赞（不含自赞）为 33OJ 全站数据；题解、讨论按当前域统计。</p>`;
     }
 
     function renderEnding(report) {
@@ -2331,6 +2280,7 @@ html.motion-off *::after {
 
     function buildTextReport(report) {
         const lines = [];
+        const beat = report.beatPercent ?? (100 - report.percentile);
         lines.push('三三信奥@33OJ // 2026 年报');
         lines.push(`domain : ${report.name} (${report.slug})`);
         lines.push(`user   : ${report.user}  (与 33OJ 相识 ${report.platformDays} 天)`);
@@ -2341,8 +2291,8 @@ html.motion-off *::after {
         lines.push('[ SUMMARY ]');
         lines.push(`提交 ${fmt(report.submissions)} · 通过 ${fmt(report.accepted)} · AC 率 ${pctText(report.acRate * 100)}`);
         lines.push(`AC 题数 ${fmt(report.solved)} · 活跃 ${fmt(report.activeDays)} 天 · 最长连续 ${fmt(report.maxStreak)} 天`);
-        lines.push(`总字符数 ${fmt(report.totalChars)} · 总行数 ${fmt(report.totalLines)}`);
-        lines.push(`域内分位 前 ${report.percentile.toFixed(1)}% · 超过 ${(100 - report.percentile).toFixed(1)}% 活跃用户 · 基数 ${fmt(report.activeUsers)}`);
+        lines.push(`窗口内总字符数 ${fmt(report.totalChars)} · 窗口内总行数 ${fmt(report.totalLines)}`);
+        lines.push(`域内分位 前 ${report.percentile.toFixed(1)}% · 超过 ${beat.toFixed(1)}% 活跃用户 · 基数 ${fmt(report.activeUsers)}`);
         lines.push('');
         lines.push('[ TRACE ]');
         lines.push(`活跃天数 ${fmt(report.activeDays)} · 最长连续 ${fmt(report.maxStreak)} · 最活跃时段 ${report.peakHourLabel} · 最晚提交 ${report.latestSubmit}`);
@@ -2353,7 +2303,7 @@ html.motion-off *::after {
         }
         lines.push('');
         lines.push('[ CONTESTS ]');
-        lines.push(`参赛 ${report.contests.count} 场 · 最佳 #${report.contests.best} · AK ${report.contests.ak} 次 · 奖章 ${report.contests.medals} 枚 · 掌握度 +${report.contests.mastery}`);
+        lines.push(`参赛 ${report.contests.count} 场 · 最佳 ${report.contests.best > 0 ? `#${report.contests.best}` : '—'} · AK ${report.contests.ak} 次 · 奖章 ${report.contests.medals} 枚 · 掌握度 +${report.contests.mastery}`);
         for (const row of report.contests.rows) {
             lines.push(`${row.date}  ${row.name}  #${row.rank}/${row.total}  ${row.solved}`);
         }

@@ -149,15 +149,19 @@ async function getCohort(domainId: string, startOid: ObjectId, endOid: ObjectId,
     const solvedByUid = new Map<number, number>();
     for (const row of solvedRows as AnyRecord[]) solvedByUid.set(Number(row.uid), Number(row.solved) || 0);
     const activeUsers = activeUids.length;
-    if (!activeUsers) return { activeUsers: 0, percentile: 100 };
+    if (!activeUsers) return { activeUsers: 0, percentile: 100, beatPercent: 0 };
     let ahead = 0;
+    let same = 0;
     for (const other of activeSet) {
-        if (other === uid) continue;
-        if ((solvedByUid.get(other) || 0) > solved) ahead += 1;
+        const otherSolved = solvedByUid.get(other) || 0;
+        if (otherSolved > solved) ahead += 1;
+        else if (otherSolved === solved) same += 1;
     }
     const isActive = activeSet.has(uid);
     const percentile = Math.min(100, Math.max(0, isActive ? ((ahead + 1) / activeUsers) * 100 : 100));
-    return { activeUsers, percentile };
+    const below = Math.max(0, activeUsers - ahead - same);
+    const beatPercent = isActive ? (below / activeUsers) * 100 : 0;
+    return { activeUsers, percentile, beatPercent };
 }
 
 async function buildCommunity(domainId: string, uid: number, startMs: number, asOfMs: number) {
@@ -168,7 +172,7 @@ async function buildCommunity(domainId: string, uid: number, startMs: number, as
 
     const [checkinRows, solutions, discussions, meowPosts] = await Promise.all([
         db.collection('oi33_log').aggregate([
-            { $match: { type: 'checkin', userId: uid, createdAt: { $gte: start, $lt: end } } },
+            { $match: { type: 'checkin', action: 'checkin', userId: uid, createdAt: { $gte: start, $lt: end } } },
             {
                 $group: {
                     _id: {
@@ -200,6 +204,7 @@ async function buildCommunity(domainId: string, uid: number, startMs: number, as
     let likes = 0;
     if (meowPosts.length) {
         likes = await db.collection('oi33_meow_like').countDocuments({
+            uid: { $ne: uid },
             postId: { $in: meowPosts.map((post: AnyRecord) => post._id) },
             createdAt: { $gte: start, $lt: end },
         });
@@ -376,7 +381,18 @@ export async function buildAnnualReport({
                         $cond: [
                             { $eq: [{ $ifNull: ['$code', ''] }, ''] },
                             0,
-                            { $size: { $split: [{ $ifNull: ['$code', ''] }, '\n'] } },
+                            {
+                                $add: [
+                                    { $size: { $split: [{ $ifNull: ['$code', ''] }, '\n'] } },
+                                    {
+                                        $cond: [
+                                            { $regexMatch: { input: { $ifNull: ['$code', ''] }, regex: /\n$/ } },
+                                            -1,
+                                            0,
+                                        ],
+                                    },
+                                ],
+                            },
                         ],
                     },
                 },
@@ -486,6 +502,7 @@ export async function buildAnnualReport({
         maxStreak,
         solved: solvedPids.length,
         percentile: cohort.percentile,
+        beatPercent: cohort.beatPercent,
         activeUsers: cohort.activeUsers,
         latestSubmit: latest ? dateTimeAt(latest._id.getTimestamp().getTime()) : '—',
         longestCode: Number(longDoc?.codeLines) || 0,

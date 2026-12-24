@@ -13,14 +13,15 @@
 
 - 窗口：`2025-12-21 00:00 → 2026-12-22 00:00`（Asia/Shanghai），排除 `pretest`。
 - 提交/AC/活跃天数/最长连续/年度 AC 题数/热力图：`record` 集合，排除 `pretest`、`RECORD_PRETEST`、`RECORD_GENERATE`。
+- 总字符数/总行数：窗口内所有提交的 `code`（与提交/AC 同一过滤口径）；字符数按 Unicode 码点，总行数按实际行数统计（空行计入，代码末尾的换行不额外计一行）。
 - 语言分布、高光、题目信息：`record` + `ProblemModel`。
 - 年度最高时段：按 Asia/Shanghai 小时聚合。
-- 本域分位：年度 AC 题数在窗口内活跃用户中的相对位置；`activeUsers` 为窗口内有提交的用户数。
-- 比赛：`document`（contest）+ `document.status`（attend）+ 规则榜单；只统计正式比赛，排除 `homework` 作业；奖章/算法掌握来自 OI33 用户数据（全站口径）。
-- 社区：签到与喵喵被赞为 33OJ 全站数据；题解、讨论按当前域统计。
+- 本域分位：年度 AC 题数在窗口内活跃用户中的相对位置；`activeUsers` 为窗口内有提交的用户数。TOP 名次按并列名次；超过比例只统计 AC 题数严格更少的活跃用户。
+- 比赛：`document`（contest）+ `document.status`（attend）+ 规则榜单；只统计正式比赛，排除 `homework` 作业；年度奖章按窗口内 `earnedAt`、算法掌握按窗口内 `updatedAt` 且当前为熟练（level 3）的知识点统计，两者为 33OJ 全站数据。
+- 社区：签到按 `oi33_log` 中 `type=checkin` 且 `action=checkin` 的记录、喵喵被赞（不含自赞）为 33OJ 全站数据；题解、讨论按当前域统计。
 - 隐藏题目标题和标签按真实标题读取，不做公开可见性过滤。
 - 高光口径：`FIRST_AC` 第一道 AC、`LAST_AC` 最后一道 AC、`MOST_TRIED` AC 前尝试最多、`MOST_CHARS` 字符数最多、`LONGEST_CODE` 代码行数。
-- 分享卡底部展示活跃天数、所有提交的总字符数和总行数；不再展示最长连续和域内分位。
+- 分享卡底部展示活跃天数、窗口内所有提交的总字符数和总行数；不再展示最长连续和域内分位。
 - 页面由 `handler/annual.ts` 调用 `model/annual.ts` 聚合；结构化数据通过 `window.__ANNUAL_REPORTS__` 注入。
 - 分享卡二维码读取 `SystemModel.get('server.url')`，目标是当前域的年报路由；未配置时退回请求 host。
 
