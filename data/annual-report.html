@@ -5,19 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#300a24">
-    <meta name="description" content="三三信奥@33OJ 2026 冬至年报">
-    <title>三三信奥@33OJ · 2026 冬至年报</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23300a24'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' font-weight='bold' text-anchor='middle' fill='%238ae234'%3E33%3C/text%3E%3C/svg%3E">
+    <meta name="description" content="三三信奥@33OJ 2026 年报">
+    <title>三三信奥@33OJ · 2026 年报</title>
     <style>
 /* ------------------------------------------------------------------
- * 三三信奥@33OJ · 2026 冬至年报（TUI）
+ * 三三信奥@33OJ · 2026 年报（TUI）
  * 所有样式都作用在 .terminal / .modal 内，不污染站点主题。
  * ------------------------------------------------------------------ */
 
 :root {
     color-scheme: dark;
 
-    /* 默认主题：Ubuntu 默认终端的 Aubergine 紫（#300A24）+ Ubuntu 橙。 */
+    /* 默认主题：Ubuntu 默认终端的 Aubergine 紫（#300A24）+ 终端绿。 */
     --bg: #300a24;
     --solid: #26081d;
     --fg: #f8f2f6;
@@ -374,7 +373,7 @@ pre {
 }
 
 .prompt {
-    color: var(--brand);
+    color: var(--accent);
     white-space: nowrap;
 }
 
@@ -1007,7 +1006,7 @@ pre {
 }
 
 .log.kind-most::before { background: var(--amber); box-shadow: 0 0 10px rgba(var(--amber-rgb), .35); }
-.log.kind-fast::before { background: var(--accent-2); }
+.log.kind-chars::before { background: var(--accent-2); }
 .log.kind-long::before { background: var(--fg-soft); }
 .log.kind-last::before { background: var(--accent); }
 
@@ -1026,7 +1025,7 @@ pre {
 }
 
 .log.kind-first .log__kind { color: var(--accent); }
-.log.kind-fast .log__kind { color: var(--accent-2); }
+.log.kind-chars .log__kind { color: var(--accent-2); }
 .log.kind-long .log__kind { color: var(--fg-soft); }
 
 .log__title {
@@ -1592,7 +1591,7 @@ html.motion-off *::after {
     <main class="terminal" id="terminal">
         <header class="titlebar">
             <div class="brand">三三信奥@33OJ</div>
-            <div class="titlebar__title">// 2026 冬至年报</div>
+            <div class="titlebar__title">// 2026 年报</div>
             <div class="titlebar__right">
                 <span class="domain-pick" title="当前域">
                     <span class="label">DOMAIN</span>
@@ -1630,13 +1629,13 @@ html.motion-off *::after {
 
     <div class="modal" id="shareModal" hidden>
         <div class="modal__backdrop" data-close></div>
-        <div class="modal__panel modal__panel--share" role="dialog" aria-modal="true" aria-label="2026 冬至年报分享卡" tabindex="-1">
+        <div class="modal__panel modal__panel--share" role="dialog" aria-modal="true" aria-label="2026 年报分享卡" tabindex="-1">
             <div class="share-toolbar">
                 <button class="btn btn--primary" type="button" data-action="download-share">[ 下载 PNG ]</button>
                 <button class="btn" type="button" data-close aria-label="关闭分享卡">[Esc] 关闭</button>
             </div>
             <div class="share-preview">
-                <img id="shareImage" class="share-image" alt="2026 冬至年报分享卡">
+                <img id="shareImage" class="share-image" alt="2026 年报分享卡">
             </div>
             <canvas id="shareCanvas" width="1080" height="1350" hidden aria-hidden="true"></canvas>
         </div>
@@ -1858,17 +1857,17 @@ html.motion-off *::after {
         return `<div class="boot" aria-hidden="true">
                 <div><span class="ok">[ OK ]</span> load domain <b>${esc(report.slug)}</b> ........ ${fmt(report.submissions)} records</div>
                 <div><span class="ok">[ OK ]</span> sync judge results ..... ${fmt(report.accepted)} AC</div>
-                <div><span class="ok">[ OK ]</span> seal report ............ ${esc(WINDOW.cutoff)}</div>
+                <div><span class="ok">[ OK ]</span> window end ............ ${esc(WINDOW.cutoff)}</div>
             </div>
             <pre class="ascii-year" aria-hidden="true">${ASCII_2026}</pre>
-            <div class="cover-kicker"><span class="brand-inline">三三信奥@33OJ</span> // WINTER SOLSTICE REPORT // ${REPORT_YEAR}</div>
-            <h1 class="cover-title">冬至年报</h1>
+            <div class="cover-kicker"><span class="brand-inline">三三信奥@33OJ</span> // ANNUAL REPORT</div>
+            <h1 class="cover-title">2026 年报</h1>
             <p class="cover-motto">${esc(report.motto)}</p>
             <div class="cover-meta">
                 <div class="cover-meta__row"><span>user</span><span>${esc(report.user)} <span class="dim">· 与 33OJ 相识 ${fmt(report.platformDays)} 天 · 加入于 ${esc(report.regat)}</span></span></div>
                 <div class="cover-meta__row"><span>domain</span><span>${esc(report.name)} <span class="dim">(${esc(report.slug)})</span></span></div>
                 <div class="cover-meta__row"><span>window</span><span>${WINDOW.start} 00:00 → ${WINDOW.endExclusive} 00:00 <span class="dim">(Asia/Shanghai)</span></span></div>
-                <div class="cover-meta__row"><span>seal</span><span>${esc(WINDOW.cutoff)} <span class="dim">· solstice ${WINDOW.solstice}</span></span></div>
+                <div class="cover-meta__row"><span>cutoff</span><span>${esc(WINDOW.cutoff)} <span class="dim">· solstice ${WINDOW.solstice}</span></span></div>
                 <div class="cover-meta__row"><span>report</span><span>${esc(report.reportId)} <span class="dim">· checksum 0x${esc(report.checksum)}</span></span></div>
             </div>
             <p class="cover-foot hint">${report.windowDays} days in this year. 按 Enter / → 继续。</p>`;
@@ -1900,7 +1899,7 @@ html.motion-off *::after {
                 </div>
                 <p class="note">按本域 ${REPORT_YEAR} 年度 AC 题数统计，基数为 ${fmt(report.activeUsers)} 名活跃用户。</p>
             </div>
-            <p class="note">封存时间 ${esc(WINDOW.cutoff)}。页面上的数字来自同一份快照；本域之外的记录不会进入这份年报。</p>`;
+            <p class="note">统计截止时间 ${esc(WINDOW.cutoff)}。页面上的数字来自同一次统计；本域之外的记录不会进入这份年报。</p>`;
     }
 
     function renderTrace(report) {
@@ -1921,7 +1920,7 @@ html.motion-off *::after {
         const kindLabels = {
             first: 'FIRST_AC',
             most: 'MOST_TRIED',
-            fast: 'FASTEST_AC',
+            chars: 'MOST_CHARS',
             long: 'LONGEST_CODE',
             last: 'LAST_AC',
         };
@@ -1933,9 +1932,9 @@ html.motion-off *::after {
                 <div class="log__title"><span class="pid">${esc(highlight.pid)}</span>${esc(highlight.title)}</div>
                 <div class="log__detail">${esc(highlight.detail)}</div>
             </article>`).join('');
-        return `${sceneHead(3, 'MOMENTS', '被记住的瞬间', '第一道 AC、卡得最久的一题、封存前最后一题——它们不只是数字。')}
+        return `${sceneHead(3, 'MOMENTS', '被记住的瞬间', '第一道 AC、卡得最久的一题、年度最后一道 AC——它们不只是数字。')}
             <div class="logs">${logs}</div>
-            <p class="note">这些瞬间都来自本域窗口内的提交记录；封存后的重测不会改写已发布页面。</p>`;
+            <p class="note">这些瞬间都来自本域窗口内的提交记录；页面按访问时的记录统计。</p>`;
     }
 
     function renderContests(report) {
@@ -1945,13 +1944,13 @@ html.motion-off *::after {
                 <td class="num"><span class="${row.rank === report.contests.best ? 'rank-best' : ''}">${row.rank > 0 ? `#${row.rank}` : '—'}</span> / ${row.total || '—'}</td>
                 <td class="num">${esc(row.solved)}</td>
             </tr>`).join('');
-        return `${sceneHead(4, 'CONTESTS', '本域的比赛', '只统计本域的比赛与最终榜单。')}
+        return `${sceneHead(4, 'CONTESTS', '本域的比赛', '只统计本域的正式比赛与最终榜单，作业不计入。')}
             <div class="stat-grid">
                 ${stat('CONTEST / 参赛', `${fmt(report.contests.count)} 场`)}
                 ${stat('BEST / 最佳名次', report.contests.best > 0 ? `#${report.contests.best}` : '—')}
                 ${stat('AK / AK 次数', `${fmt(report.contests.ak)} 次`)}
-                ${stat('MEDALS / 奖章', `${fmt(report.contests.medals)} 枚`)}
-                ${stat('MASTERY / 掌握度', `+${fmt(report.contests.mastery)}`)}
+                ${stat('MEDALS / 年度奖章', `${fmt(report.contests.medals)} 枚`)}
+                ${stat('MASTERY / 算法掌握', `+${fmt(report.contests.mastery)}`)}
             </div>
             <div class="panel" data-title="CONTEST LOG / 比赛记录">
                 <div class="table-wrap">
@@ -1961,7 +1960,7 @@ html.motion-off *::after {
                     </table>
                 </div>
             </div>
-            <p class="note">表中展示 ${report.contests.rows.length} / ${fmt(report.contests.count)} 场；名次按本域该场比赛的最终榜单。AK 表示该场全部题目通过。</p>`;
+            <p class="note">表中展示 ${report.contests.rows.length} / ${fmt(report.contests.count)} 场；名次按本域该场比赛的最终榜单。AK 表示该场全部题目通过。作业不计入；年度奖章、算法掌握为 33OJ 全站数据。</p>`;
     }
 
     function renderPortrait(report) {
@@ -1997,7 +1996,7 @@ html.motion-off *::after {
                 <div class="panel" data-title="LANGUAGES / 语言">
                     <div class="lang-list">${langRows}</div>
                 </div>
-                <div class="panel" data-title="TOP TAGS / 常去板块">
+                <div class="panel" data-title="TOP TAGS / 常做题型">
                     <div class="tag-list">${tagRows}</div>
                 </div>
                 <div class="panel span-2" data-title="HOURS / 你什么时候在">
@@ -2005,12 +2004,12 @@ html.motion-off *::after {
                     <div class="hours__axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
                 </div>
             </div>
-            <p class="note">年度关键词取自你的最活跃时段；标签综合时段、主要题目标签、连续天数、AC 率和语言数生成。数字与标签都来自同一份快照。</p>`;
+            <p class="note">年度关键词取自你的最活跃时段；标签综合时段、主要题目标签、连续天数、AC 率和语言数生成。数字与标签都来自同一次统计。</p>`;
     }
 
     function renderCommunity(report) {
         const community = report.community;
-        return `${sceneHead(6, 'COMMUNITY', '你留下的回声', '除了提交记录，你在本域还留下了这些。')}
+        return `${sceneHead(6, 'COMMUNITY', '你留下的回声', '除了提交记录，你还留下了这些。')}
             <div class="stat-grid">
                 ${stat('CHECK-IN / 签到', `${fmt(community.checkin)} 天`)}
                 ${stat('STREAK / 连续签到', `${fmt(community.checkinStreak)} 天`)}
@@ -2020,10 +2019,11 @@ html.motion-off *::after {
             </div>
             <div class="echo">
                 <div class="label">ECHO / 留在这里的东西</div>
-                <p style="margin-top:6px;">除了提交记录，你还在本域留下了 ${fmt(community.solutions)} 篇题解、${fmt(community.discussions)} 条讨论；被点了 ${fmt(community.likes)} 个赞。</p>
+                <p style="margin-top:6px;">除了提交记录，你还留下了 ${fmt(community.solutions)} 篇题解、${fmt(community.discussions)} 条讨论；被点了 ${fmt(community.likes)} 个赞。</p>
                 <p class="dim" style="margin-top:6px;">这些数字不会出现在 AC 榜上，但会被后来的人看到。</p>
             </div>
-            <p class="quote">“${esc(community.quote)}”</p>`;
+            <p class="quote">“${esc(community.quote)}”</p>
+            <p class="note">签到、被赞为 33OJ 全站数据；题解、讨论按当前域统计。</p>`;
     }
 
     function renderEnding(report) {
@@ -2031,12 +2031,12 @@ html.motion-off *::after {
                 <div class="eyebrow"><span class="idx">[08]</span><span>ENDING</span></div>
             </div>
             <div class="ending">
-                <h2 class="ending__title">一阳生</h2>
-                <p class="ending__quote">最长的夜到此为止。明天起，白昼开始变长。</p>
+                <h2 class="ending__title">新一页</h2>
+                <p class="ending__quote">这一岁到此为止。下一页，继续写。</p>
                 <p class="ending__quote">${esc(report.endnote)}</p>
                 <div class="ending__meta">
                     <div>report&nbsp;&nbsp;${esc(report.reportId)}&nbsp;&nbsp;·&nbsp;&nbsp;checksum 0x${esc(report.checksum)}</div>
-                    <div>seal&nbsp;&nbsp;&nbsp;&nbsp;${esc(WINDOW.cutoff)}&nbsp;&nbsp;·&nbsp;&nbsp;solstice ${WINDOW.solstice}</div>
+                    <div>cutoff&nbsp;&nbsp;${esc(WINDOW.cutoff)}&nbsp;&nbsp;·&nbsp;&nbsp;solstice ${WINDOW.solstice}</div>
                     <div>scope&nbsp;&nbsp;&nbsp;domain=${esc(report.slug)}&nbsp;&nbsp;·&nbsp;&nbsp;user=${esc(report.user)}</div>
                 </div>
                 <div class="ending__actions">
@@ -2165,7 +2165,7 @@ html.motion-off *::after {
             return `<section class="scene${active ? ' is-active' : ''}" data-scene="${scene.id}" aria-hidden="${active ? 'false' : 'true'}">${scene.render(report)}</section>`;
         }).join('');
         updateSceneChrome();
-        document.title = `三三信奥@33OJ · ${report.name} · ${REPORT_YEAR} 冬至年报`;
+        document.title = `三三信奥@33OJ · ${report.name} · ${REPORT_YEAR} 年报`;
         const domainNameEl = document.getElementById('domainName');
         if (domainNameEl) domainNameEl.textContent = report.name;
         announce(`当前域：${report.name}，${SCENES[currentScene].cn}`);
@@ -2321,7 +2321,7 @@ html.motion-off *::after {
             await renderShareCard(report);
             if (shareImage && shareCanvas) {
                 shareImage.src = shareCanvas.toDataURL('image/png');
-                shareImage.alt = `2026 冬至年报分享卡 · ${report.name} · ${report.user}`;
+                shareImage.alt = `2026 年报分享卡 · ${report.name} · ${report.user}`;
             }
         } catch (error) {
             console.error('share card render failed', error);
@@ -2331,16 +2331,17 @@ html.motion-off *::after {
 
     function buildTextReport(report) {
         const lines = [];
-        lines.push('三三信奥@33OJ // 2026 冬至年报');
+        lines.push('三三信奥@33OJ // 2026 年报');
         lines.push(`domain : ${report.name} (${report.slug})`);
         lines.push(`user   : ${report.user}  (与 33OJ 相识 ${report.platformDays} 天)`);
         lines.push(`window : ${WINDOW.start} 00:00 → ${WINDOW.endExclusive} 00:00 (Asia/Shanghai)`);
-        lines.push(`seal   : ${WINDOW.cutoff}  ·  solstice ${WINDOW.solstice}`);
+        lines.push(`cutoff : ${WINDOW.cutoff}  ·  solstice ${WINDOW.solstice}`);
         lines.push(`report : ${report.reportId}  ·  checksum 0x${report.checksum}`);
         lines.push('');
         lines.push('[ SUMMARY ]');
         lines.push(`提交 ${fmt(report.submissions)} · 通过 ${fmt(report.accepted)} · AC 率 ${pctText(report.acRate * 100)}`);
         lines.push(`AC 题数 ${fmt(report.solved)} · 活跃 ${fmt(report.activeDays)} 天 · 最长连续 ${fmt(report.maxStreak)} 天`);
+        lines.push(`总字符数 ${fmt(report.totalChars)} · 总行数 ${fmt(report.totalLines)}`);
         lines.push(`域内分位 前 ${report.percentile.toFixed(1)}% · 超过 ${(100 - report.percentile).toFixed(1)}% 活跃用户 · 基数 ${fmt(report.activeUsers)}`);
         lines.push('');
         lines.push('[ TRACE ]');
@@ -2359,7 +2360,7 @@ html.motion-off *::after {
         lines.push('');
         lines.push('[ PORTRAIT ]');
         lines.push(`语言 ${report.languages.map((language) => `${language.name} ${pctText(language.pct)}`).join(' / ')}`);
-        lines.push(`常去板块 ${report.topTags.map(([name, count]) => `${name} ${count}`).join(' / ')}`);
+        lines.push(`常做题型 ${report.topTags.map(([name, count]) => `${name} ${count}`).join(' / ')}`);
         lines.push(`年度关键词 ${report.keyword} · ${report.badges.map((badge) => `#${badge}`).join(' ')}`);
         lines.push('');
         lines.push('[ COMMUNITY ]');
@@ -2468,11 +2469,11 @@ html.motion-off *::after {
         ctx.textAlign = 'left';
         ctx.fillStyle = colors.dim;
         ctx.font = canvasFont(22, 500);
-        ctx.fillText('WINTER SOLSTICE REPORT', 64, 166);
+        ctx.fillText('ANNUAL REPORT', 64, 166);
 
         ctx.fillStyle = colors.fg;
         ctx.font = canvasFont(104, 700);
-        ctx.fillText('冬至年报', 64, 286);
+        ctx.fillText('2026 年报', 64, 286);
 
         ctx.strokeStyle = colors.line;
         ctx.beginPath();
@@ -2526,8 +2527,8 @@ html.motion-off *::after {
 
         const miniStats = [
             [`${fmt(report.activeDays)} 天`, 'ACTIVE / 活跃'],
-            [`${fmt(report.maxStreak)} 天`, 'STREAK / 最长连续'],
-            [`前 ${report.percentile.toFixed(1)}%`, 'PERCENTILE / 域内分位'],
+            [`${fmt(report.totalChars)} 字符`, 'CHARS / 总字符数'],
+            [`${fmt(report.totalLines)} 行`, 'LINES / 总行数'],
         ];
         const miniX = [64, 404, 744];
         miniStats.forEach(([value, label], index) => {

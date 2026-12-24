@@ -18,7 +18,7 @@ wiki、OAuth 等整合为**单个** Hydro addon：入口 `index.ts` 按功能 `a
 | [docs/features/community.md](docs/features/community.md) | 喵喵、题解、题目讨论、Wiki、OC 赛制 |
 | [docs/features/daily.md](docs/features/daily.md) | 每日任务（月历/猫粮奖励）与每日 33 题（训练题单） |
 | [docs/features/solution-feature.md](docs/features/solution-feature.md) | 题解三态、每人每题一篇、AI 申请加精 |
-| [docs/features/annual.md](docs/features/annual.md) | 冬至年报：当前用户/当前域统计、访问规则与二维码 |
+| [docs/features/annual.md](docs/features/annual.md) | 2026 年报：当前用户/当前域统计、访问规则与二维码 |
 | [docs/features/accounts.md](docs/features/accounts.md) | 身份/主档、OAuth、Token、Paste、评测机监控 |
 | [docs/features/ops.md](docs/features/ops.md) | `/oi33/admin/ops`：健康状态与运维动作 |
 | [docs/patches.md](docs/patches.md) | 17 处 monkey-patch 与 29 个 core 模板覆盖清单 |

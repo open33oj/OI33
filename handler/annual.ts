@@ -22,6 +22,20 @@ function escapeHtml(value: string) {
     }[char] || char));
 }
 
+function renderSiteFaviconLinks(handler: Handler) {
+    const raw = String(handler.UiContext?.cdn_prefix || '/');
+    const prefix = raw.endsWith('/') ? raw : `${raw}/`;
+    const icons: [string, string][] = [
+        ['favicon-32x32.png', '32x32'],
+        ['android-chrome-192x192.png', '192x192'],
+        ['favicon-96x96.png', '96x96'],
+        ['favicon-16x16.png', '16x16'],
+    ];
+    return icons
+        .map(([file, sizes]) => `<link rel="icon" type="image/png" href="${escapeHtml(`${prefix}${file}`)}" sizes="${sizes}">`)
+        .join('\n');
+}
+
 // 管理员 = OI33 管理员（realname_flag >= 2）或 Hydro 系统管理员。
 // 管理员不受冬至解锁时间限制，并且数据按当前时间实时聚合。
 async function isAnnualAdmin(handler: Handler): Promise<boolean> {
@@ -36,14 +50,15 @@ async function isAnnualAdmin(handler: Handler): Promise<boolean> {
     }
 }
 
-function renderLockedPage(loginUrl: string) {
+function renderLockedPage(loginUrl: string, faviconLinks: string) {
     return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#300a24">
-<title>三三信奥@33OJ · 年报尚未生成</title>
+${faviconLinks}
+<title>三三信奥@33OJ · 2026 年报尚未开放</title>
 <style>
 :root {
     color-scheme: dark;
@@ -90,13 +105,13 @@ a { color: var(--accent); }
 <body>
 <main class="lock">
     <div class="brand">三三信奥@33OJ</div>
-    <div class="kicker">2026 冬至年报 // LOCKED</div>
-    <h1>年报尚未生成</h1>
-    <p>2026 冬至年报将在 <strong>${RELEASE_LABEL}</strong>（冬至）生成。</p>
+    <div class="kicker">2026 年报 // LOCKED</div>
+    <h1>2026 年报尚未开放</h1>
+    <p>2026 年报将在 <strong>${RELEASE_LABEL}</strong> 开放。</p>
     <p class="count">距离解锁还有 <strong id="countdown">--:--:--</strong></p>
-    <p class="muted">管理员登录后可提前查看实时预览；普通用户在生成时间之后可直接查看。</p>
+    <p class="muted">管理员登录后可提前查看实时预览；普通用户在开放时间之后可直接查看。</p>
     <p class="muted"><a href="${escapeHtml(loginUrl)}">管理员登录</a></p>
-    <div class="note">生成时间以冬至为准，管理员不受此限制。到达生成时间后刷新页面即可。</div>
+    <div class="note">统计窗口按冬至节点切分；管理员不受此限制。到达开放时间后刷新页面即可。</div>
 </main>
 <script>
 (() => {
@@ -188,7 +203,8 @@ async function renderReportPage(handler: Handler, admin: boolean) {
     if (!html.includes('</head>')) return html;
 
     const script = `<script>Object.assign(window, ${JSON.stringify(globals).replace(/</g, '\\u003c')});</script>`;
-    return html.replace('</head>', `${script}</head>`);
+    const faviconLinks = renderSiteFaviconLinks(handler);
+    return html.replace('</head>', `${faviconLinks}${script}</head>`);
 }
 
 function sendHtml(handler: Handler, html: string) {
@@ -207,7 +223,7 @@ class AnnualHandler extends Handler {
 
         // 管理员可随时查看；普通用户必须等到冬至解锁时间。
         if (!admin && Date.now() < RELEASE_AT_MS) {
-            sendHtml(this, renderLockedPage(loginUrl));
+            sendHtml(this, renderLockedPage(loginUrl, renderSiteFaviconLinks(this)));
             return;
         }
 

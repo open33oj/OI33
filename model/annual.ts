@@ -9,6 +9,7 @@ export const ANNUAL_RELEASE_AT = Date.parse('2026-12-22T04:50:00+08:00');
 
 const DAY = 86400000;
 const TZ_OFFSET = 8 * 3600 * 1000;
+const SPECIAL_RECORD_CONTESTS = [RecordModel.RECORD_PRETEST, RecordModel.RECORD_GENERATE];
 
 type AnyRecord = Record<string, any>;
 
@@ -120,7 +121,8 @@ function languageName(lang: string) {
 async function getProblemInfo(domainId: string, pids: number[]) {
     if (!pids.length) return {} as Record<number, AnyRecord>;
     try {
-        return await ProblemModel.getList(domainId, pids, false, false, ProblemModel.PROJECTION_LIST) as unknown as Record<number, AnyRecord>;
+        // 年报需要显示用户自己提交过的隐藏题目标题，不能按公开可见性过滤。
+        return await ProblemModel.getList(domainId, pids, true, false, ProblemModel.PROJECTION_LIST) as unknown as Record<number, AnyRecord>;
     } catch (error) {
         return {} as Record<number, AnyRecord>;
     }
@@ -131,6 +133,7 @@ async function getCohort(domainId: string, startOid: ObjectId, endOid: ObjectId,
         domainId,
         uid: { $gt: 0 },
         pretest: { $ne: true },
+        contest: { $nin: SPECIAL_RECORD_CONTESTS },
         _id: { $gte: startOid, $lt: endOid },
     };
     const [activeUidsRaw, solvedRows] = await Promise.all([
@@ -190,7 +193,7 @@ async function buildCommunity(domainId: string, uid: number, startMs: number, as
             hidden: { $ne: true },
             _id: { $gte: startOid, $lt: endOid },
         }),
-        db.collection('oi33_meow_post').find({ uid, createdAt: { $gte: start, $lt: end } }).project({ _id: 1 }).toArray(),
+        db.collection('oi33_meow_post').find({ uid }).project({ _id: 1 }).toArray(),
     ]);
 
     const checkinDates = checkinRows.map((row: AnyRecord) => String(row._id)).filter(Boolean);
@@ -210,7 +213,7 @@ async function buildCommunity(domainId: string, uid: number, startMs: number, as
         likes,
         quote: solutions > 0
             ? '有人从你的题解里，少 WA 了一次。'
-            : (checkinDates.length > 0 ? '最长的一夜，也有你在。' : '下一场，再见。'),
+            : (checkinDates.length > 0 ? '这一岁的每一次打卡，都算数。' : '下一场，再见。'),
     };
 }
 
@@ -236,6 +239,7 @@ async function buildContests(domainId: string, uid: number, startMs: number, asO
         }).toArray() as AnyRecord[]
         : [];
     const inWindow = tdocs.filter((tdoc) => {
+        if (tdoc.rule === 'homework') return false;
         const beginAt = new Date(tdoc.beginAt).getTime();
         return Number.isFinite(beginAt) && beginAt >= startMs && beginAt < asOfMs;
     });
@@ -298,17 +302,13 @@ async function buildContests(domainId: string, uid: number, startMs: number, asO
     };
 }
 
-async function buildHighlights(records: AnyRecord[], problemInfo: Record<number, AnyRecord>, longDoc: AnyRecord | undefined) {
+async function buildHighlights(records: AnyRecord[], problemInfo: Record<number, AnyRecord>, longDoc: AnyRecord | undefined, charsDoc: AnyRecord | undefined) {
     if (!records.length) return [];
     const accepted = records.filter((record) => record.status === STATUS.STATUS_ACCEPTED);
     const firstAccepted = accepted[0];
-    const latest = records[records.length - 1];
+    const lastAccepted = accepted[accepted.length - 1];
 
     const mostTried = findMostTried(records);
-    const fastest = accepted.reduce<AnyRecord | undefined>((best, record) => {
-        if (!best) return record;
-        return (Number(record.time) || 0) < (Number(best.time) || 0) ? record : best;
-    }, undefined);
 
     const pidOf = (pid: number) => String(problemInfo[pid]?.pid || `P${pid}`);
     const titleOf = (pid: number) => String(problemInfo[pid]?.title || `题目 ${pid}`);
@@ -328,13 +328,13 @@ async function buildHighlights(records: AnyRecord[], problemInfo: Record<number,
             : `累计提交 ${mostTried.count} 次`;
         highlights.push(item('most', mostTried.record, detail));
     }
-    if (fastest) {
-        highlights.push(item('fast', fastest, `${Number(fastest.time) || 0}ms / ${Number(fastest.memory) || 0}KB`));
+    if (charsDoc) {
+        highlights.push(item('chars', charsDoc, `${Number(charsDoc.charCount) || 0} 字符`));
     }
     if (longDoc) {
-        highlights.push(item('long', longDoc, `${Number(longDoc.codeLen) || 0} 行 · ${Number(longDoc.status) === STATUS.STATUS_ACCEPTED ? '通过' : '未通过'}`));
+        highlights.push(item('long', longDoc, `${Number(longDoc.codeLines) || 0} 行 · ${Number(longDoc.status) === STATUS.STATUS_ACCEPTED ? '通过' : '未通过'}`));
     }
-    highlights.push(item('last', latest, '本年度最后一题'));
+    if (lastAccepted) highlights.push(item('last', lastAccepted, '年度最后一道 AC'));
     return highlights;
 }
 
@@ -356,10 +356,11 @@ export async function buildAnnualReport({
         domainId,
         uid,
         pretest: { $ne: true },
+        contest: { $nin: SPECIAL_RECORD_CONTESTS },
         _id: { $gte: startOid, $lt: endOid },
     };
 
-    const [recordsRaw, longRows, community, contests] = await Promise.all([
+    const [recordsRaw, statsRows, community, contests] = await Promise.all([
         RecordModel.coll.find(recordFilter)
             .sort({ _id: 1 })
             .project({ _id: 1, status: 1, pid: 1, lang: 1, time: 1, memory: 1 })
@@ -370,17 +371,39 @@ export async function buildAnnualReport({
                 $project: {
                     pid: 1,
                     status: 1,
-                    codeLen: { $strLenCP: { $ifNull: ['$code', ''] } },
+                    charCount: { $strLenCP: { $ifNull: ['$code', ''] } },
+                    codeLines: {
+                        $cond: [
+                            { $eq: [{ $ifNull: ['$code', ''] }, ''] },
+                            0,
+                            { $size: { $split: [{ $ifNull: ['$code', ''] }, '\n'] } },
+                        ],
+                    },
                 },
             },
-            { $sort: { codeLen: -1, _id: -1 } },
-            { $limit: 1 },
+            {
+                $facet: {
+                    totals: [{
+                        $group: {
+                            _id: null,
+                            chars: { $sum: '$charCount' },
+                            lines: { $sum: '$codeLines' },
+                        },
+                    }],
+                    longestLines: [{ $sort: { codeLines: -1, _id: -1 } }, { $limit: 1 }],
+                    mostChars: [{ $sort: { charCount: -1, _id: -1 } }, { $limit: 1 }],
+                },
+            },
         ]).toArray(),
         buildCommunity(domainId, uid, ANNUAL_WINDOW_START, effectiveEnd),
         buildContests(domainId, uid, ANNUAL_WINDOW_START, effectiveEnd),
     ]);
     const records = recordsRaw as AnyRecord[];
-    const longDoc = (longRows[0] as AnyRecord) || undefined;
+    const stats = (statsRows[0] as AnyRecord) || {};
+    const totalChars = Number(stats.totals?.[0]?.chars) || 0;
+    const totalLines = Number(stats.totals?.[0]?.lines) || 0;
+    const longDoc = (stats.longestLines?.[0] as AnyRecord) || undefined;
+    const charsDoc = (stats.mostChars?.[0] as AnyRecord) || undefined;
     const accepted = records.filter((record) => record.status === STATUS.STATUS_ACCEPTED);
     const solvedPids = [...new Set(accepted.map((record) => Number(record.pid)))];
 
@@ -388,13 +411,11 @@ export async function buildAnnualReport({
     const neededPids = new Set<number>(solvedPids);
     if (mostTried) neededPids.add(mostTried.pid);
     if (longDoc) neededPids.add(Number(longDoc.pid));
+    if (charsDoc) neededPids.add(Number(charsDoc.pid));
     const firstAccepted = accepted[0];
+    const lastAccepted = accepted[accepted.length - 1];
     const latest = records[records.length - 1];
-    const fastest = accepted.reduce<AnyRecord | undefined>((best, record) => {
-        if (!best) return record;
-        return (Number(record.time) || 0) < (Number(best.time) || 0) ? record : best;
-    }, undefined);
-    for (const record of [firstAccepted, latest, fastest]) if (record) neededPids.add(Number(record.pid));
+    for (const record of [firstAccepted, lastAccepted, latest]) if (record) neededPids.add(Number(record.pid));
     const problemInfo = await getProblemInfo(domainId, [...neededPids]);
     const solvedProblemInfo = await getProblemInfo(domainId, solvedPids);
     const topTags = (() => {
@@ -467,7 +488,9 @@ export async function buildAnnualReport({
         percentile: cohort.percentile,
         activeUsers: cohort.activeUsers,
         latestSubmit: latest ? dateTimeAt(latest._id.getTimestamp().getTime()) : '—',
-        longestCode: Number(longDoc?.codeLen) || 0,
+        longestCode: Number(longDoc?.codeLines) || 0,
+        totalChars,
+        totalLines,
         hourly,
         peakHour,
         peakHourLabel: `${String(peakHour).padStart(2, '0')}:00–${String((peakHour + 1) % 24).padStart(2, '0')}:00`,
@@ -475,9 +498,9 @@ export async function buildAnnualReport({
         languages,
         topTags,
         contests,
-        highlights: await buildHighlights(records, problemInfo, longDoc),
+        highlights: await buildHighlights(records, problemInfo, longDoc, charsDoc),
         community,
-        motto: '最长的夜，刚好把这一岁读完。',
+        motto: '把这一岁，折成一页年报。',
         endnote: '愿你新的一岁：AC 不断，WA 不长。',
     };
 }
