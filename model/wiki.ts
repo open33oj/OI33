@@ -6,9 +6,20 @@ import { addLog } from './log';
 export const wikiColl = db.collection('oi33_wiki');
 export const wikiCatColl = db.collection('oi33_wiki_category');
 
+export type WikiSearchMeta = Partial<Pick<Oi33Wiki, 'pageType' | 'audience' | 'keywords' | 'roadmap'>>;
+
+function metaFields(meta: WikiSearchMeta = {}) {
+    const out: WikiSearchMeta = {};
+    if (meta.pageType !== undefined) out.pageType = meta.pageType;
+    if (meta.audience !== undefined) out.audience = meta.audience;
+    if (meta.keywords !== undefined) out.keywords = meta.keywords;
+    if (meta.roadmap !== undefined) out.roadmap = meta.roadmap;
+    return out;
+}
+
 // --- Wiki CRUD ---
 
-export async function wikiAdd(uid: number, title: string, content: string, category: string): Promise<string> {
+export async function wikiAdd(uid: number, title: string, content: string, category: string, meta: WikiSearchMeta = {}): Promise<string> {
     const slug = randomBytes(8).toString('hex') + Date.now().toString(36);
     const now = new Date();
     await wikiColl.insertOne({
@@ -17,6 +28,7 @@ export async function wikiAdd(uid: number, title: string, content: string, categ
         content,
         category,
         order: 0,
+        ...metaFields(meta),
         createdAt: now,
         updatedAt: now,
     });
@@ -24,13 +36,13 @@ export async function wikiAdd(uid: number, title: string, content: string, categ
     return slug;
 }
 
-export async function wikiImport(uid: number, id: string, title: string, content: string, category: string): Promise<string> {
+export async function wikiImport(uid: number, id: string, title: string, content: string, category: string, meta: WikiSearchMeta = {}): Promise<string> {
     const now = new Date();
     const existing = await wikiColl.findOne({ _id: id });
     if (existing) {
         await wikiColl.updateOne(
             { _id: id },
-            { $set: { title, content, category, updatedAt: now } },
+            { $set: { title, content, category, ...metaFields(meta), updatedAt: now } },
         );
         await addLog({ type: 'wiki', action: 'edit', uid, title, wikiId: id });
     } else {
@@ -40,6 +52,7 @@ export async function wikiImport(uid: number, id: string, title: string, content
             content,
             category,
             order: 0,
+            ...metaFields(meta),
             createdAt: now,
             updatedAt: now,
         });

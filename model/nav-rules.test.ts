@@ -132,10 +132,13 @@ test('built-in default config is valid and covers the main nav', () => {
     const nodes = groups.flatMap((group) => group.items.map((item) => item.node)).filter(Boolean);
     assert.ok(nodes.includes('problem_main'));
     assert.ok(nodes.includes('discussion_main'));
+    assert.ok(nodes.includes('ranking'));
     const hrefs = groups.flatMap((group) => group.items.map((item) => item.href)).filter(Boolean);
     assert.ok(hrefs.includes('/oi33/daily'));
+    const dailyGroup = groups.find((group) => group.items.some((item) => item.href === '/oi33/daily'));
+    assert.equal(dailyGroup?.title, '常用功能');
     const titles = groups.map((group) => group.title);
-    assert.deepEqual(titles, ['', '社区', '更多功能', '管理']);
+    assert.deepEqual(titles, ['', '常用功能', '更多功能', '管理']);
     for (const group of groups) {
         for (const item of group.items) {
             if (item.icon && item.icon !== 'none') assert.ok(NAV_ICONS.has(item.icon), item.icon);

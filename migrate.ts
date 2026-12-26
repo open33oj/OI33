@@ -642,8 +642,8 @@ export async function migrate() {
     }
 
     try {
-        // Step 21: 把「每日任务 / 每日 33 题」入口补进已经自定义过的侧边栏。
-        // 新安装的默认侧栏已内置；显式配置为 [] 的侧栏保持原样。
+        // Step 21: 把「每日任务」入口补进已经自定义过的侧边栏的「常用功能」组。
+        // 第一个分组留给当前域导航；显式配置为 [] 的侧栏保持原样。
         result.dailyNavAdded = await ensureDailyNavEntries();
     } catch (e: any) {
         result.errors.push(`Step 21 (daily nav entries): ${e.message}`);

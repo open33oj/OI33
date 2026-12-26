@@ -173,27 +173,27 @@ export const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
             { node: 'training_main', icon: 'cap' },
             { node: 'contest_main', icon: 'trophy' },
             { node: 'homework_main', icon: 'clipboard' },
-            {
-                label: '每日任务', href: '/oi33/daily', icon: 'calendar', prefix: 'oi33_daily', exact: true, login: true,
-            },
             { node: 'record_main', icon: 'activity' },
+            { node: 'ranking', icon: 'chart' },
+            { node: 'discussion_main', icon: 'chat' },
         ],
     },
     {
-        title: '社区',
+        title: '常用功能',
         items: [
-            { node: 'ranking', icon: 'chart' },
-            { node: 'discussion_main', icon: 'chat' },
-            { label: '喵喵广场', href: '/oi33/meow', icon: 'chat', prefix: 'oi33_meow' },
-            { label: '百科', href: '/oi33/wiki', icon: 'book-open', prefix: 'oi33_wiki' },
+            { label: '三三百科', href: '/oi33/wiki', icon: 'book-open', prefix: 'oi33_wiki' },
+            {
+                label: '每日任务', href: '/oi33/daily', icon: 'calendar', prefix: 'oi33_daily', exact: true, login: true,
+            },
+            { label: '剪贴板', href: '/oi33/paste/manage', icon: 'copy', prefix: 'oi33_paste', login: true },
         ],
     },
     {
         title: '更多功能',
         items: [
-            { label: '剪贴板', href: '/oi33/paste/manage', icon: 'copy', prefix: 'oi33_paste', login: true },
             { label: '算法掌握', href: '/oi33/algorithm', icon: 'flask', prefix: 'oi33_algorithm', login: true },
             { label: '猫猫广场', href: '/oi33/arena', icon: 'paw', prefix: 'oi33_cat_can_arena' },
+            { label: '喵喵广场', href: '/oi33/meow', icon: 'chat', prefix: 'oi33_meow' },
             { label: '像素画', href: '/oi33/draw', icon: 'pen', prefix: 'oi33_draw' },
         ],
     },

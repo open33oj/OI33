@@ -5,77 +5,91 @@
 {% block nav_actions %}{% endblock %}
 {% block content %}
 <div class="row">
-  <div class="medium-9 columns">
-    <div class="section">
-      <div class="section__header">
-        <h1 class="section__title">
-          {% if category %}{% for c in categories %}{% if c._id == category %}{{ c.name }}{% endif %}{% endfor %}{% else %}{{ _('All Pages') }}{% endif %}
-        </h1>
-      </div>
-      <div class="section__body no-padding">
-        {% if not docs.length %}
-        {{ nothing.render(_('No wiki pages yet.')) }}
-        {% else %}
-        <table class="data-table">
-          <colgroup>
-            <col class="col--category" style="width:6rem">
-            <col class="col--title">
-            <col class="col--updated" style="width:10rem">
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="col--category">{{ _('Category') }}</th>
-              <th class="col--title">{{ _('Title') }}</th>
-              <th class="col--updated">{{ _('Updated At') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for doc in docs %}
-            <tr>
-              <td class="col--category">
-                {% for c in categories %}{% if c._id == doc.category %}{{ c.name }}{% endif %}{% endfor %}
-              </td>
-              <td class="col--title">
-                <a href="/oi33/wiki/{{ doc._id }}">{{ doc.title }}</a>
-              </td>
-              <td class="col--updated">
-                {{ datetimeSpan(doc.updatedAt)|safe }}
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        {{ paginator.render(page, upcount) }}
-        {% endif %}
-      </div>
-    </div>
-  </div>
+  <div class="medium-12 columns">
+    <div class="oi33-wiki-docs">
+      <div class="oi33-wiki-docs__main">
+        <header class="oi33-wiki-docs__header">
+          <p class="oi33-wiki-docs__kicker">百科 / 索引</p>
+          <div class="oi33-wiki-docs__title-row">
+            <h1>
+              {% if keyword %}搜索：{{ keyword }}{% elif category %}{% for c in categories %}{% if c._id == category %}{{ c.name }}{% endif %}{% endfor %}{% elif stage %}阶段筛选{% else %}全部页面{% endif %}
+            </h1>
+            <span class="oi33-wiki-docs__count">{{ total }} 篇</span>
+          </div>
+          <form class="oi33-wiki-docs__filters" method="get" action="/oi33/wiki/pages">
+            {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+            {% if keyword %}<input type="hidden" name="q" value="{{ keyword }}">{% endif %}
+            <label class="oi33-wiki-docs__filter-label">
+              阶段
+              <select name="stage" aria-label="{{ _('All stages') }}">
+                <option value="">{{ _('All stages') }}</option>
+                {% for s in stageOptions %}
+                <option value="{{ s.index }}"{% if stage == s.index %} selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <button type="submit">筛选</button>
+            {% if keyword or stage %}
+            {% set clear_qs = utils.buildQueryString(category=category) %}
+            <a class="oi33-wiki-docs__clear" href="/oi33/wiki/pages{% if clear_qs %}?{{ clear_qs }}{% endif %}">{{ _('Clear') }}</a>
+            {% endif %}
+            {% if keyword %}<span class="oi33-wiki-docs__query">搜索：{{ keyword }}</span>{% endif %}
+          </form>
+        </header>
 
-  <div class="medium-3 columns">
-    <div class="section side">
-      <div class="section__header">
-        <h1 class="section__title">{{ _('Categories') }}</h1>
-      </div>
-      <div class="section__body">
-        <ol class="menu">
-          <li class="menu__item">
-            <a href="/oi33/wiki/pages" class="menu__link{% if not category %} active{% endif %}">{{ _('All') }}</a>
-          </li>
-          {% for c in categories %}
-          <li class="menu__item">
-            <a href="/oi33/wiki/pages?category={{ c._id }}" class="menu__link{% if category == c._id %} active{% endif %}">{{ c.name }}</a>
+        {% if not docs.length %}
+        <div class="oi33-wiki-docs__empty">
+          {% if keyword or stage %}
+          {{ nothing.render(_('No matching wiki pages.')) }}
+          {% else %}
+          {{ nothing.render(_('No wiki pages yet.')) }}
+          {% endif %}
+        </div>
+        {% else %}
+        <ol class="oi33-wiki-docs__list">
+          {% for doc in docs %}
+          <li>
+            <a class="oi33-wiki-docs__item" href="/oi33/wiki/{{ doc._id }}">
+              <span class="oi33-wiki-docs__item-main">
+                <span class="oi33-wiki-docs__item-title">{{ doc.title }}</span>
+                <span class="oi33-wiki-docs__item-meta">
+                  <span class="oi33-wiki-docs__tag">
+                    {% for c in categories %}{% if c._id == doc.category %}{{ c.name }}{% endif %}{% endfor %}
+                  </span>
+                  {% set r = doc.roadmap %}
+                  {% if r and (r.stages.length or r.points.length) %}
+                  <span class="oi33-wiki-docs__path">
+                    {% if r.stages.length %}{{ r.stages|join(' / ') }}{% endif %}
+                    {% if r.stages.length and r.points.length %} · {% endif %}
+                    {% if r.points.length %}{{ r.points|join(' · ') }}{% endif %}
+                  </span>
+                  {% endif %}
+                </span>
+              </span>
+              <span class="oi33-wiki-docs__item-date">{{ datetimeSpan(doc.updatedAt)|safe }}</span>
+            </a>
           </li>
           {% endfor %}
         </ol>
+        {{ paginator.render(page, upcount, add_qs=utils.buildQueryString(category=category, q=keyword, stage=stage)) }}
+        {% endif %}
       </div>
+
+      <aside class="oi33-wiki-docs__side">
+        <h2>分类</h2>
+        {% set base_qs = utils.buildQueryString(q=keyword, stage=stage) %}
+        <nav class="oi33-wiki-docs__categories">
+          <a class="oi33-wiki-docs__all{% if not category %} active{% endif %}" href="/oi33/wiki/pages{% if base_qs %}?{{ base_qs }}{% endif %}">
+            <span>全部</span><span class="oi33-wiki-docs__category-count">{{ allCount }}</span>
+          </a>
+          {% for c in categories %}
+          <a class="oi33-wiki-docs__category{% if category == c._id %} active{% endif %}" href="/oi33/wiki/pages?{{ utils.buildQueryString(category=c._id, q=keyword, stage=stage) }}">
+            <span>{{ c.name }}</span><span class="oi33-wiki-docs__category-count">{{ categoryCounts[c._id] or 0 }}</span>
+          </a>
+          {% endfor %}
+        </nav>
+      </aside>
     </div>
-  
   </div>
 </div>
-<style>
-  .page--oi33_wiki_pages .data-table td.col--title {
-    overflow: visible; white-space: normal; text-overflow: clip;
-    overflow-wrap: anywhere; word-break: break-word;
-  }
-</style>
 {% endblock %}

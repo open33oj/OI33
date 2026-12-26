@@ -10,6 +10,12 @@
           <span class="oi33-wiki-bar__sep" aria-hidden="true"></span>
           <a class="oi33-wiki-bar__link{% if page_name == 'oi33_wiki_pages' %} is-active{% endif %}" href="/oi33/wiki/pages">{{ _('All Pages') }}</a>
         </nav>
+        <form class="oi33-wiki-search" method="get" action="/oi33/wiki/pages" role="search">
+          {% if handler.request.query.category %}<input type="hidden" name="category" value="{{ handler.request.query.category }}">{% endif %}
+          {% if handler.request.query.stage %}<input type="hidden" name="stage" value="{{ handler.request.query.stage }}">{% endif %}
+          <input type="search" name="q" value="{{ handler.request.query.q or '' }}" placeholder="{{ _('Search wiki') }}" aria-label="{{ _('Search wiki') }}">
+          <button type="submit">{{ _('Search') }}</button>
+        </form>
         <ol class="oi33-wiki-actions">
           {% if (handler.user.realname_flag or 0) >= 2 %}<li class="oi33-wiki-actions__item"><a class="oi33-wiki-chip" href="/oi33/wiki/create">{{ _('New Page') }}</a></li>{% endif %}
           {% block nav_actions %}{% endblock %}

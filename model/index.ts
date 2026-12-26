@@ -4,6 +4,8 @@
 import * as userModel from './user';
 import * as pasteModel from './paste';
 import * as wikiModel from './wiki';
+import * as wikiSearchModel from './wiki-search';
+import * as sonicModel from './sonic';
 import * as requestModel from './request';
 import * as oauthModel from './oauth';
 // Spread after oauth: both export `tokenColl` (oauth's own token collection);
@@ -61,6 +63,8 @@ const oi33Model = {
     ...userModel,
     ...pasteModel,
     ...wikiModel,
+    ...wikiSearchModel,
+    ...sonicModel,
     ...requestModel,
     ...oauthModel,
     ...tokenModel,

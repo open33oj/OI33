@@ -174,10 +174,12 @@ try {
   </div>
   <div class="oi33-sidebar__scroll">
     {%- for group in nav_groups %}
-    {%- if group.title %}
-    <div class="oi33-nav__label">{{ _(group.title) }}</div>
+    {# 第一组是当前域的导航；配置没写标题时用当前域名做分组标签。 #}
+    {%- set group_title = group.title or ((handler.domain.name or '') if loop.first else '') %}
+    {%- if group_title %}
+    <div class="oi33-nav__label{% if loop.first %} oi33-nav__label--domain{% endif %}">{{ _(group_title) }}</div>
     {%- endif %}
-    <nav class="oi33-nav__group" aria-label="{{ _(group.title) if group.title else '主要导航' }}">
+    <nav class="oi33-nav__group" aria-label="{{ _(group_title) if group_title else '主要导航' }}">
       {%- for item in group.items %}
       {%- if item.nodeObj %}
       {{ core_nav(item.nodeObj, item.icon, item.label) }}

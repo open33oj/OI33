@@ -136,6 +136,8 @@ index.ts            汇总再导出
       用 `handler.url` 解析）；
     - 可选 `icon`（导航 sprite 名，未知回退 `dot`，`none` 不显示）、`prefix` / `exact`
       （高亮规则）、`login`（仅登录）、`admin`（仅 OI33 flag≥2）。
+  - 第一个分组是当前域导航；配置没有写标题时，侧栏用 `handler.domain.name` 显示当前域名标签。
+    「每日任务」固定放在「常用功能」组，不占用第一个分组。
   - 设置项在 `/manage/setting` 的「OI33 设置」分组：空文本 = 内置默认，`[]` = 不显示侧栏
     条目。系统设置页的保存**不走** `Setting.validation`，所以 `handler/nav.ts` 额外在
     `handler/before/SystemSetting` 里校验 YAML，非法配置会直接拒绝保存而不是静默回退。

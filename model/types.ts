@@ -388,6 +388,20 @@ export interface Oi33Paste {
     isprivate: boolean;
 }
 
+export interface Oi33WikiRoadmap {
+    version: string;
+    stages: string[];
+    stageIndexes: number[];
+    chapters: string[];
+    points: string[];
+    pointStages: string[];
+    categories: string[];
+    gesp: string[];
+    difficulties: string[];
+    prerequisites: string[];
+    lessonCounts: number[];
+}
+
 export interface Oi33Wiki {
     _id: string;
     title: string;
@@ -396,6 +410,11 @@ export interface Oi33Wiki {
     order: number;
     createdAt: Date;
     updatedAt: Date;
+    /** Search/filter metadata derived from roadmap.33dai.cn. */
+    pageType?: string;
+    audience?: string;
+    keywords?: string[];
+    roadmap?: Oi33WikiRoadmap;
 }
 
 export interface Oi33WikiCategoryDoc {

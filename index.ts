@@ -7,6 +7,7 @@ import { apply as applyProfile } from './handler/profile';
 import { apply as applyJudgeMonitor } from './handler/judge-monitor';
 import { apply as applyToken } from './handler/token';
 import { apply as applyWiki } from './handler/wiki';
+import { apply as applySonic } from './handler/sonic';
 import { apply as applyPermissions } from './handler/permissions';
 import { apply as applyOAuth } from './handler/oauth';
 import { apply as applyCat } from './handler/cat';
@@ -246,6 +247,38 @@ export async function apply(ctx: Context) {
                 0,
                 validateNavGroupsYaml,
             ),
+            SettingModel.Setting(
+                'oi33',
+                'oi33.sonic_enabled',
+                true,
+                'boolean',
+                'Sonic 搜索',
+                '启用后，百科搜索和题目搜索会使用 Sonic；Sonic 不可用时自动退回 MongoDB 搜索。',
+            ),
+            SettingModel.Setting(
+                'oi33',
+                'oi33.sonic_host',
+                '127.0.0.1',
+                'text',
+                'Sonic 主机',
+                'Sonic 服务监听的主机，默认 127.0.0.1。',
+            ),
+            SettingModel.Setting(
+                'oi33',
+                'oi33.sonic_port',
+                1491,
+                'number',
+                'Sonic 端口',
+                'Sonic 服务端口，默认 1491。',
+            ),
+            SettingModel.Setting(
+                'oi33',
+                'oi33.sonic_auth',
+                '',
+                'password',
+                'Sonic 密码',
+                '与 Sonic config.cfg 中的 auth_password 一致；留空表示不启用认证。',
+            ),
         );
     });
     ctx.injectUI('UserDropdown', 'oi33_admin', {
@@ -262,6 +295,7 @@ export async function apply(ctx: Context) {
         ['judgeMonitor', applyJudgeMonitor],
         ['token', applyToken],
         ['wiki', applyWiki],
+        ['sonic', applySonic],
         ['permissions', applyPermissions],
         ['oauth', applyOAuth],
         ['cat', applyCat],

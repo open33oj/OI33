@@ -27,6 +27,14 @@
         </div>
         <div class="oi33-content-layout" data-content-toc-layout>
           <div class="oi33-content-main typo richmedia" data-content-toc-source>
+            {% if doc.roadmap and (doc.roadmap.stages.length or doc.roadmap.chapters.length or doc.roadmap.points.length or doc.roadmap.gesp.length) %}
+            <div class="oi33-wiki-page-meta">
+              {% if doc.roadmap.stages.length %}<span><span class="oi33-wiki-page-meta__label">{{ _('Course position') }}：</span>{{ doc.roadmap.stages|join(' / ') }}</span>{% endif %}
+              {% if doc.roadmap.chapters.length %}<span><span class="oi33-wiki-page-meta__label">{{ _('Chapter') }}：</span>{{ doc.roadmap.chapters|join(' / ') }}</span>{% endif %}
+              {% if doc.roadmap.points.length %}<span><span class="oi33-wiki-page-meta__label">{{ _('Knowledge point') }}：</span>{{ doc.roadmap.points|join(' / ') }}</span>{% endif %}
+              {% if doc.roadmap.gesp.length %}<span><span class="oi33-wiki-page-meta__label">{{ _('GESP') }}：</span>{{ doc.roadmap.gesp|join(' / ') }}</span>{% endif %}
+            </div>
+            {% endif %}
             <div class="markdown">{{ doc.content|markdown|safe }}</div>
             <div style="margin-top:1rem;font-size:0.85rem;opacity:0.6;">
               {{ _('Category') }}: <a href="/oi33/wiki/pages?category={{ doc.category }}">{{ catDict[doc.category] or doc.category }}</a>

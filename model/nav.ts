@@ -166,13 +166,15 @@ const DAILY_NAV_ITEMS = [
     },
 ];
 
+const DAILY_GROUP_TITLE = '常用功能';
+
 /**
- * One-time migration helper for an explicitly configured sidebar: daily
- * entries belong in the FIRST group, not a separate "常用功能" group. Existing
- * entries are moved out of any other group, empty groups are dropped, and
- * missing entries are inserted before the records link in the first group.
- * Fresh installs already get this from DEFAULT_NAV_GROUPS; an explicit empty
- * `[]` (admin disabled the rail) is left untouched.
+ * Keep the daily task entry in the "常用功能" group, not the first group.
+ * The first group is the current-domain navigation; the common group is a
+ * stable home for cross-domain tools. Existing entries are moved out of all
+ * other groups, retired /oi33/daily-33 links are removed, and the common group
+ * is created after the first group when it is missing. An explicitly empty
+ * `[]` sidebar is left untouched.
  */
 export async function ensureDailyNavEntries(): Promise<boolean> {
     const raw = SystemModel.get('oi33.nav_groups') as string | undefined;
@@ -188,43 +190,45 @@ export async function ensureDailyNavEntries(): Promise<boolean> {
 
     let changed = false;
     const dailyHrefs = new Set(DAILY_NAV_ITEMS.map((item) => item.href));
-    // 每日 33 题 is now reached from the daily-task page, not the sidebar.
     const retiredHrefs = new Set(['/oi33/daily-33']);
-    // Daily items belong to the first group only; strip retired links from all
-    // groups and stray daily-task copies from the other groups.
-    const first = groups[0];
-    first.items = Array.isArray(first.items) ? first.items : [];
-    for (let gi = 0; gi < groups.length; gi += 1) {
-        const group = groups[gi];
+    for (const group of groups) {
         if (!Array.isArray(group?.items)) continue;
-        const kept = group.items.filter((item: any) => {
-            if (retiredHrefs.has(item?.href)) return false;
-            return gi === 0 || !dailyHrefs.has(item?.href);
-        });
+        const kept = group.items.filter((item: any) => (
+            !retiredHrefs.has(item?.href) && !dailyHrefs.has(item?.href)
+        ));
         if (kept.length !== group.items.length) {
             group.items = kept;
             changed = true;
         }
     }
+
     const beforeLength = groups.length;
     groups = groups.filter((group: any, index: number) => index === 0
         || (Array.isArray(group?.items) && group.items.length > 0));
     if (groups.length !== beforeLength) changed = true;
 
-    const present = new Map(first.items.map((item: any) => [item?.href, item]));
-    const missing = DAILY_NAV_ITEMS.filter((item) => !present.has(item.href));
-    if (missing.length) {
-        const recordIndex = first.items.findIndex((item: any) => item?.node === 'record_main');
-        first.items.splice(recordIndex >= 0 ? recordIndex : first.items.length, 0, ...missing);
+    let common = groups.find((group: any) => String(group?.title || '').trim() === DAILY_GROUP_TITLE);
+    if (!common) {
+        common = { title: DAILY_GROUP_TITLE, items: [] };
+        groups.splice(1, 0, common);
         changed = true;
     }
+    if (!Array.isArray(common.items)) {
+        common.items = [];
+        changed = true;
+    }
+
     for (const item of DAILY_NAV_ITEMS) {
-        const existing: any = present.get(item.href);
-        if (existing && existing.icon !== item.icon) {
+        const existing = common.items.find((entry: any) => entry?.href === item.href);
+        if (!existing) {
+            common.items.splice(Math.min(1, common.items.length), 0, { ...item });
+            changed = true;
+        } else if (existing.icon !== item.icon) {
             existing.icon = item.icon;
             changed = true;
         }
     }
+
     if (!changed) return false;
     await SystemModel.set('oi33.nav_groups', yaml.dump(groups, { noRefs: true, lineWidth: -1 }));
     return true;

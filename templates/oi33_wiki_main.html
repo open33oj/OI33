@@ -10,20 +10,84 @@
 {% block content %}
 <div class="row">
   <div class="medium-12 columns">
-    <div class="section">
-      <div class="section__body" data-content-toc>
-        <div class="oi33-content-toc-controls" data-content-toc-controls hidden>
-          <label class="oi33-content-toc-toggle"><input type="checkbox" role="switch" data-content-toc-toggle> 显示目录</label>
+    <article class="oi33-notes">
+      <header class="oi33-notes__header">
+        <div class="oi33-notes__header-main">
+          <p class="oi33-notes__kicker">33OJ · 课堂笔记</p>
+          <h1>{{ bulletin.title }}</h1>
+          <p class="oi33-notes__lead">C++ 与信息学竞赛课堂笔记。按知识点整理，供查阅、复习和做题时对照。</p>
+          <p class="oi33-notes__meta">
+            <span>{{ docCount }} 篇笔记</span>
+            <span>{{ categories|length }} 个分类</span>
+            <span>{{ stageCount }} 个阶段</span>
+          </p>
         </div>
-        <div class="oi33-content-layout" data-content-toc-layout>
-          <div class="oi33-content-main typo richmedia" data-content-toc-source>{{ bulletin.content|markdown|safe }}</div>
-          <aside class="oi33-content-toc" data-content-toc-aside hidden aria-label="文章目录">
-            <div class="oi33-content-toc__title">目录</div>
-            <ol class="oi33-content-toc__list" data-content-toc-list></ol>
-          </aside>
-        </div>
+        <nav class="oi33-notes__actions" aria-label="首页入口">
+          <a class="oi33-notes__button is-primary" href="/oi33/wiki/pages">浏览全部文档</a>
+          <a class="oi33-notes__button" href="/oi33/wiki/roadmap">课程体系</a>
+          <a class="oi33-notes__button" href="/oi33/wiki/quick-query">快速查询表</a>
+        </nav>
+      </header>
+
+      <div class="oi33-notes__rule" aria-hidden="true"></div>
+
+      <div class="oi33-notes__body">
+        <section class="oi33-notes__toc">
+          <div class="oi33-notes__section-head">
+            <span class="oi33-notes__section-index">01</span>
+            <h2>笔记目录</h2>
+            <span class="oi33-notes__section-note">{{ categories|length }} 个分类</span>
+          </div>
+          <div class="oi33-notes__toc-grid">
+            {% for c in categories %}
+            <a class="oi33-notes__toc-item" href="/oi33/wiki/pages?category={{ c._id }}">
+              <span class="oi33-notes__toc-main">
+                <strong>{{ c.name }}</strong>
+                <small>{{ c.summary }}</small>
+              </span>
+              <span class="oi33-notes__toc-count">{{ categoryCounts[c._id] or 0 }}</span>
+            </a>
+            {% endfor %}
+          </div>
+        </section>
+
+        <aside class="oi33-notes__aside">
+          <section class="oi33-notes__aside-block">
+            <h2>常用入口</h2>
+            <ul class="oi33-notes__quick-list">
+              <li><a href="/oi33/wiki/roadmap"><span>目录</span>课程体系（Roadmap）</a></li>
+              <li><a href="/oi33/wiki/quick-query"><span>速查</span>快速查询表</a></li>
+              <li><a href="/oi33/wiki/verdicts"><span>评测</span>评测结果怎么看</a></li>
+              <li><a href="https://oj.33dai.cn/training/6961f672b745415a48daac5e" target="_blank" rel="noopener"><span>训练</span>语法基础训练</a></li>
+            </ul>
+          </section>
+
+          <section class="oi33-notes__aside-block">
+            <h2>最近更新</h2>
+            <ul class="oi33-notes__recent">
+              {% for d in recentDocs %}
+              <li>
+                <a href="/oi33/wiki/{{ d._id }}">
+                  <strong>{{ d.title }}</strong>
+                  <span>{{ catDict[d.category] or d.category }} · {{ datetimeSpan(d.updatedAt)|safe }}</span>
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </section>
+
+          <section class="oi33-notes__aside-block">
+            <h2>说明</h2>
+            <p class="oi33-notes__aside-text">笔记按分类和课程体系组织；完整范围与编写约定见笔记说明。</p>
+            <ul class="oi33-notes__aside-links">
+              <li><a href="/oi33/wiki/index">完整笔记说明</a></li>
+              <li><a href="/oi33/wiki/821a74f995e6fb49mpo443qj">编写规范</a></li>
+              <li><a href="/oi33/wiki/75b7e10506cc3a02mpo443qm">教学约定</a></li>
+            </ul>
+          </section>
+        </aside>
       </div>
-    </div>
+    </article>
   </div>
 </div>
 {% endblock %}
